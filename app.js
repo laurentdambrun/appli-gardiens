@@ -1372,13 +1372,20 @@ function compressImageToBase64(file, maxSize = 180, quality = 0.72) {
 }
 
 function escapeHtml(str) {
+  const quote = String.fromCharCode(34);
+  const amp = String.fromCharCode(38, 97, 109, 112, 59);
+  const lt = String.fromCharCode(38, 108, 116, 59);
+  const gt = String.fromCharCode(38, 103, 116, 59);
+  const quot = String.fromCharCode(38, 113, 117, 111, 116, 59);
   return String(str || '')
-    .replaceAll('&', '&')
-    .replaceAll('<', '<')
-    .replaceAll('>', '>')
-    .replaceAll('"', '"');
+    .split('&').join(amp)
+    .split('<').join(lt)
+    .split('>').join(gt)
+    .split(quote).join(quot);
 }
 
 function escapeAttr(str) {
-  return escapeHtml(str).replaceAll("'", ''');
+  const apos = String.fromCharCode(39);
+  const num39 = String.fromCharCode(38, 35, 51, 57, 59);
+  return escapeHtml(str).split(apos).join(num39);
 }
