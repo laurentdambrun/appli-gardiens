@@ -1,0 +1,25 @@
+{
+  "name": "Coaching Sportif Vichy",
+  "short_name": "Coaching",
+  "description": "Application PWA de coaching sportif, ateliers, renforcement et suivi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#F4F7F9",
+  "theme_color": "#003B5C",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23003B5C'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%23009CA6' stroke-width='10'/%3E%3Cpath d='M96 42 L112 82 L154 84 L120 110 L132 150 L96 126 L60 150 L72 110 L38 84 L80 82 Z' fill='%23C5A059'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23003B5C'/%3E%3Ccircle cx='256' cy='256' r='154' fill='none' stroke='%23009CA6' stroke-width='24'/%3E%3Cpath d='M256 112 L298 218 L410 224 L322 294 L352 400 L256 336 L160 400 L190 294 L102 224 L214 218 Z' fill='%23C5A059'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

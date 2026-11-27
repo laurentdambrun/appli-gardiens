@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#003B5C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Coaching Sportif</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+  <!-- ÉCRAN DE CONNEXION -->
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img id="loginLogoImg" class="brand-logo hidden" alt="Logo" />
+        <h1 id="loginTitle">Coaching Sportif</h1>
+        <p id="loginSubtitle" class="muted">Accès sécurisé par compte attribué</p>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <label class="field">
+          <span>Identifiant</span>
+          <input type="text" id="loginIdentifiant" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span>Mot de passe</span>
+          <input type="password" id="loginMotDePasse" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Connexion</button>
+      </form>
+      <p id="loginError" class="error-text hidden"></p>
+    </div>
+  </section>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img id="headerLogoImg" class="brand-logo-sm hidden" alt="Logo" />
+        <img id="currentUserPhoto" class="avatar-sm hidden" alt="Profil" />
+        <div id="currentUserInitials" class="avatar-initials-sm"></div>
+        <div>
+          <div id="headerAppTitle" class="topbar-title">Coaching Sportif</div>
+          <div id="headerUserMeta" class="topbar-sub"></div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="installPwaBtn" class="btn btn-gold btn-sm hidden" type="button">Installer</button>
+        <button id="refreshBtn" class="btn btn-outline btn-sm" type="button">Actualiser</button>
+        <button id="logoutBtn" class="btn btn-danger btn-sm" type="button">Déconnexion</button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION PRINCIPALE -->
+    <nav class="main-tabs">
+      <button class="tab-btn active" data-view="themesView" type="button">Thèmes d'entraînement</button>
+      <button class="tab-btn" data-view="renfoView" type="button">Renforcement / Pliométrie</button>
+      <button id="adminNavBtn" class="tab-btn admin-only hidden" data-view="adminView" type="button">Administration</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- VUE 1 : THÈMES -> SÉANCES -> ATELIERS -->
+      <section id="themesView" class="view active">
+        <div class="card">
+          <div class="row-between wrap gap-sm">
+            <div>
+              <h2>Thèmes d'entraînement</h2>
+              <p class="muted">Hiérarchie : Thème → Séances → Ateliers</p>
+            </div>
+            <div id="adminThemeControls" class="row gap-sm admin-only hidden">
+              <button id="addThemeBtn" class="btn btn-teal btn-sm" type="button">+ Nouveau thème</button>
+              <button id="saveThemesBtn" class="btn btn-primary btn-sm" type="button">Enregistrer Thèmes / Séances</button>
+            </div>
+          </div>
+
+          <div id="themesList" class="chip-row mt-md"></div>
+        </div>
+
+        <div id="themeDetailPanel" class="hidden">
+          <!-- Vidéos YouTube du thème -->
+          <div class="card">
+            <div class="row-between wrap gap-sm">
+              <h3 id="selectedThemeTitle">Thème</h3>
+              <button id="addVideoBtn" class="btn btn-outline btn-sm admin-only hidden" type="button">+ Lien YouTube</button>
+            </div>
+            <div id="themeVideosList" class="video-grid mt-sm"></div>
+          </div>
+
+          <!-- Séances du thème -->
+          <div class="card">
+            <div class="row-between wrap gap-sm">
+              <h4>Séances du thème</h4>
+              <button id="addSeanceBtn" class="btn btn-teal btn-sm admin-only hidden" type="button">+ Nouvelle séance</button>
+            </div>
+            <div id="seancesTabs" class="chip-row mt-sm"></div>
+
+            <div id="seanceEditorBar" class="seance-meta-bar admin-only hidden mt-md">
+              <label class="field inline-field">
+                <span>Titre de la séance</span>
+                <input type="text" id="seanceTitleInput" />
+              </label>
+              <button id="addAtelierBtn" class="btn btn-gold btn-sm" type="button">+ Nouvel atelier</button>
+              <button id="deleteSeanceBtn" class="btn btn-danger btn-sm" type="button">Supprimer séance</button>
+            </div>
+          </div>
+
+          <!-- Ateliers de la séance sélectionnée -->
+          <div id="ateliersContainer" class="stack-lg"></div>
+        </div>
+      </section>
+
+      <!-- VUE 2 : RENFORCEMENT / PLIOMÉTRIE -->
+      <section id="renfoView" class="view">
+        <div id="quotaBanner" class="quota-card"></div>
+
+        <div class="grid-2 mt-md">
+          <div class="card">
+            <h3>Format de la séance</h3>
+            <div class="format-buttons mt-sm">
+              <button class="btn btn-outline format-btn active" data-format="10" type="button">10 min</button>
+              <button class="btn btn-outline format-btn" data-format="15" type="button">15 min</button>
+              <button class="btn btn-outline format-btn" data-format="20" type="button">20 min</button>
+            </div>
+
+            <div class="timer-box mt-md">
+              <div id="timerPhaseLabel" class="timer-phase">Prêt — Effort 45s / Récup 30s</div>
+              <div id="timerClock" class="timer-clock">00:45</div>
+              <div id="timerStepInfo" class="muted">Exercice 1</div>
+              <div class="row gap-sm justify-center mt-sm">
+                <button id="startRenfoBtn" class="btn btn-primary" type="button">Démarrer / Reprendre</button>
+                <button id="pauseRenfoBtn" class="btn btn-outline" type="button">Pause</button>
+                <button id="finishRenfoBtn" class="btn btn-gold" type="button">Terminer séance</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Mouvement en cours</h3>
+            <div id="currentMoveTitle" class="move-title mt-sm">Sélectionne un format</div>
+            <div id="currentMoveDiagram" class="move-diagram mt-sm"></div>
+            <p id="currentMoveConsigne" class="mt-sm muted"></p>
+          </div>
+        </div>
+
+        <div class="card mt-md">
+          <h4>Programme des exercices (45s effort / 30s récupération)</h4>
+          <div id="renfoExercisesList" class="exercise-list mt-sm"></div>
+        </div>
+      </section>
+
+      <!-- VUE 3 : ADMINISTRATION (ADMIN & SUPER_ADMIN UNIQUEMENT) -->
+      <section id="adminView" class="view admin-only hidden">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" data-subtab="subEval" type="button">Évaluations de Séance</button>
+          <button class="sub-tab-btn" data-subtab="subComptes" type="button">Comptes & Photos</button>
+          <button class="sub-tab-btn" data-subtab="subCharte" type="button">Charte & Logo</button>
+          <button class="sub-tab-btn" data-subtab="subRenfoAdmin" type="button">Exercices Renfo</button>
+        </div>
+
+        <!-- SOUS-ONGLET 1 : ÉVALUATIONS PAR SÉANCE -->
+        <div id="subEval" class="sub-view active card mt-md">
+          <div class="row-between wrap gap-sm">
+            <div>
+              <h3>Notation des joueuses par séance</h3>
+              <p class="muted">Visible uniquement par les admins et le super-admin. Décocher « Présence » grise les notes.</p>
+            </div>
+            <button id="saveEvaluationsBtn" class="btn btn-primary" type="button">Enregistrer les évaluations</button>
+          </div>
+
+          <div class="eval-filters mt-md">
+            <label class="field">
+              <span>Date de la séance</span>
+              <input type="date" id="evalDateInput" />
+            </label>
+            <label class="field">
+              <span>Thème</span>
+              <select id="evalThemeSelect"></select>
+            </label>
+            <label class="field">
+              <span>Séance</span>
+              <select id="evalSeanceSelect"></select>
+            </label>
+          </div>
+
+          <div class="table-wrap mt-md">
+            <table class="eval-table">
+              <thead>
+                <tr>
+                  <th>Joueuse</th>
+                  <th>Présence</th>
+                  <th>Implication (1-10)</th>
+                  <th>Prise de balle (1-10)</th>
+                  <th>Vivacité (1-10)</th>
+                  <th>Plongeon (1-10)</th>
+                  <th>Jeu au pied (1-10)</th>
+                  <th>Dégagement (1-10)</th>
+                </tr>
+              </thead>
+              <tbody id="evalTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SOUS-ONGLET 2 : COMPTES, RÔLES & PHOTOS -->
+        <div id="subComptes" class="sub-view card mt-md">
+          <h3>Comptes, rôles et photos de profil</h3>
+          <p class="muted">Le compte <strong>SUPER_ADMIN</strong> est indéconfigurable. Désactiver un <strong>ADMIN</strong> coupe immédiatement son accès.</p>
+
+          <form id="compteForm" class="compte-form mt-md">
+            <label class="field">
+              <span>Identifiant</span>
+              <input type="text" id="compteIdInput" required />
+            </label>
+            <label class="field">
+              <span>Mot de passe (laisser vide pour conserver)</span>
+              <input type="password" id="comptePassInput" />
+            </label>
+            <label class="field">
+              <span>Rôle</span>
+              <select id="compteRoleInput">
+                <option value="JOUEUSE">JOUEUSE</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Actif</span>
+              <select id="compteActifInput">
+                <option value="OUI">OUI</option>
+                <option value="NON">NON</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Quota renfo / semaine civile</span>
+              <input type="number" id="compteQuotaInput" min="1" max="14" value="3" />
+            </label>
+            <label class="field">
+              <span>Photo de profil</span>
+              <input type="file" id="comptePhotoFile" accept="image/*" />
+            </label>
+            <div class="row gap-sm align-end">
+              <img id="comptePhotoPreview" class="avatar-md hidden" alt="Aperçu" />
+              <button type="button" id="clearComptePhotoBtn" class="btn btn-outline btn-sm">Retirer photo</button>
+              <button type="submit" class="btn btn-primary">Enregistrer le compte</button>
+            </div>
+          </form>
+
+          <div id="comptesList" class="comptes-grid mt-lg"></div>
+        </div>
+
+        <!-- SOUS-ONGLET 3 : CHARTE VISUELLE & LOGO -->
+        <div id="subCharte" class="sub-view card mt-md">
+          <h3>Charte graphique, logo et couleurs</h3>
+          <div class="grid-2 mt-md">
+            <div class="form-stack">
+              <label class="field">
+                <span>Importer un logo (sans logo de ville/club)</span>
+                <input type="file" id="logoFileInput" accept="image/*" />
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="afficherLogoCheckbox" />
+                <span>Afficher le logo dans l'application</span>
+              </label>
+              <div class="row gap-sm">
+                <img id="charteLogoPreview" class="brand-logo hidden" alt="Logo" />
+                <button type="button" id="removeLogoBtn" class="btn btn-outline btn-sm">Supprimer le logo</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Couleur des titres</span>
+                <input type="color" id="colorTitreInput" value="#003B5C" />
+              </label>
+              <label class="field">
+                <span>Couleur d'accentuation</span>
+                <input type="color" id="colorAccentInput" value="#009CA6" />
+              </label>
+              <label class="field">
+                <span>Couleur du texte</span>
+                <input type="color" id="colorTexteInput" value="#1E293B" />
+              </label>
+              <label class="field">
+                <span>Couleur du fond</span>
+                <input type="color" id="colorFondInput" value="#F4F7F9" />
+              </label>
+            </div>
+          </div>
+          <div class="row gap-sm mt-md">
+            <button type="button" id="resetVichyBtn" class="btn btn-outline">Réinitialiser Vichy (#003B5C / #009CA6 / #C5A059)</button>
+            <button type="button" id="saveCharteBtn" class="btn btn-primary">Enregistrer la charte</button>
+          </div>
+        </div>
+
+        <!-- SOUS-ONGLET 4 : EXERCICES RENFORCEMENT -->
+        <div id="subRenfoAdmin" class="sub-view card mt-md">
+          <div class="row-between wrap gap-sm">
+            <h3>Exercices de renforcement / pliométrie (45s effort / 30s récup)</h3>
+            <div class="row gap-sm">
+              <button type="button" id="addRenfoExoBtn" class="btn btn-teal btn-sm">+ Ajouter exercice</button>
+              <button type="button" id="saveRenfoExoBtn" class="btn btn-primary btn-sm">Enregistrer exercices</button>
+            </div>
+          </div>
+          <div id="adminRenfoList" class="stack-md mt-md"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE AGRANDISSEMENT SCHÉMA -->
+  <div id="schemaModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 id="schemaModalTitle">Schéma de l'atelier</h3>
+        <button id="closeSchemaModalBtn" class="btn btn-outline btn-sm" type="button">Fermer</button>
+      </div>
+      <div id="schemaModalBody" class="mt-md"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
