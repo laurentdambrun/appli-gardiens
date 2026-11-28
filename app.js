@@ -887,11 +887,23 @@ function renderRenforcementTab() {
 }
 
 function renderActiveFocusScreen() {
+function renderActiveFocusScreen() {
   const exos = getExercisesForCurrentFormat();
   const total = Math.max(1, exos.length);
   const idx = state.currentExerciseIndex % total;
   const current = exos[idx] || { titre: 'EXERCICE', schemaMouvement: '' };
   const nextExo = exos[(idx + 1) % total] || current;
+
+  const prevState = state._lastClockSnapshot || null;
+  const phaseChanged = !prevState || prevState.phase !== state.timerPhase;
+  const seqChanged = !prevState || prevState.idx !== idx;
+  const secondChanged = !prevState || prevState.sec !== state.timerSeconds;
+
+  state._lastClockSnapshot = {
+    phase: state.timerPhase,
+    idx,
+    sec: state.timerSeconds
+  };
 
   document.getElementById('activeSessionTitle').textContent = `Séance Plio - ${state.renfoFormat} min`;
   document.getElementById('activeSequenceLabel').textContent = `Séquence ${idx + 1}/${total}`;
@@ -904,21 +916,61 @@ function renderActiveFocusScreen() {
     barEl.appendChild(seg);
   }
 
-  const phaseEl = document.getElementById('activePhaseBanner');
-  const ringEl = document.getElementById('activeRing');
   const isEffort = state.timerPhase === 'EFFORT';
   const duration = isEffort ? 45 : 30;
-  const pct = Math.max(0, Math.min(100, (state.timerSeconds / duration) * 100));
+  const ratio = Math.max(0, Math.min(1, state.timerSeconds / duration));
 
+  const phaseEl = document.getElementById('activePhaseBanner');
   phaseEl.textContent = isEffort ? 'EFFORT' : 'RÉCUPÉRATION';
   phaseEl.classList.toggle('is-recup', !isEffort);
 
-  ringEl.style.setProperty('--progress', `${pct}%`);
-  ringEl.style.setProperty('--ring-color', isEffort ? 'var(--vichy-teal)' : 'var(--vichy-gold)');
+  // Mise à jour de l'arc SVG et du curseur
+  const circumference = 2 * Math.PI * 78; // ~490.09
+  const progressCircle = document.getElementById('clockProgressCircle');
+  const knobGroup = document.getElementById('clockKnobGroup');
+  const knobDot = document.getElementById('clockKnobDot');
 
-  document.getElementById('activeCountdownNumber').textContent = String(state.timerSeconds);
-  document.getElementById('activeExerciseName').textContent =
-    isEffort ? String(current.titre || '').toUpperCase() : 'RÉCUPÉRATION ACTIVE';
+  if (progressCircle) {
+    progressCircle.setAttribute('stroke', isEffort ? 'url(#clockGradEffort)' : 'url(#clockGradRecup)');
+    progressCircle.style.strokeDasharray = String(circumference);
+    progressCircle.style.strokeDashoffset = String(circumference * (1 - ratio));
+  }
+
+  if (knobGroup && knobDot) {
+    const angle = 360 * ratio;
+    knobGroup.setAttribute('transform', `rotate(${angle} 100 100)`);
+    knobDot.setAttribute('fill', isEffort ? '#003B5C' : '#C5A059');
+  }
+
+  const clockWrap = document.getElementById('activeClockWrap');
+  if (clockWrap) {
+    clockWrap.classList.toggle('is-effort', isEffort);
+    clockWrap.classList.toggle('is-recup', !isEffort);
+    clockWrap.classList.toggle('is-paused', !state.timerRunning);
+    clockWrap.classList.toggle('is-urgent', state.timerRunning && state.timerSeconds <= 5);
+
+    if (phaseChanged || seqChanged) {
+      clockWrap.classList.remove('phase-pulse');
+      void clockWrap.offsetWidth;
+      clockWrap.classList.add('phase-pulse');
+    }
+  }
+
+  const numEl = document.getElementById('activeCountdownNumber');
+  numEl.textContent = String(state.timerSeconds);
+  if (secondChanged) {
+    numEl.classList.remove('tick-pop');
+    void numEl.offsetWidth;
+    numEl.classList.add('tick-pop');
+  }
+
+  document.getElementById('clockSubLabel').textContent = isEffort ? 'EFFORT' : 'RÉCUP';
+
+  const nameEl = document.getElementById('activeExerciseName');
+  const schemaCard = document.querySelector('.schema-card-focus');
+  nameEl.textContent = isEffort
+    ? String(current.titre || '').toUpperCase()
+    : 'RÉCUPÉRATION ACTIVE';
 
   document.getElementById('activeNextUpBox').textContent = isEffort
     ? 'À suivre : Récupération (30s)'
@@ -927,8 +979,18 @@ function renderActiveFocusScreen() {
   document.getElementById('activeDiagramContainer').innerHTML =
     current.schemaMouvement || `<span class="muted">${escapeHtml(current.titre || '')}</span>`;
 
+  if (seqChanged || phaseChanged) {
+    [nameEl, schemaCard].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('slide-swap');
+      void el.offsetWidth;
+      el.classList.add('slide-swap');
+    });
+  }
+
   document.getElementById('togglePauseActiveBtn').textContent = state.timerRunning ? 'Pause' : 'Reprendre';
-}
+      }
+  
 
 async function startRenfoTimer() {
   if (Number(state.quota.completedCount || 0) >= Number(state.quota.maxQuota || 3)) {
