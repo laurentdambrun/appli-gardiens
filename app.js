@@ -464,23 +464,24 @@ function renderThemeDetail() {
       const url = typeof v === 'string' ? v : (v.url || '');
       const title = typeof v === 'string' ? `Vidéo ${idx + 1}` : (v.titre || `Vidéo ${idx + 1}`);
       const videoId = extractYoutubeId(url);
+
       const thumbHtml = videoId
-        ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener" class="video-thumb-link">
+        ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener" class="video-thumb-link" aria-label="${escapeAttr(title)}">
              <img src="https://img.youtube.com/vi/${escapeAttr(videoId)}/hqdefault.jpg" alt="${escapeAttr(title)}" class="video-thumb" loading="lazy" />
            </a>`
-        : '';
+        : `<a href="${escapeAttr(url)}" target="_blank" rel="noopener" class="video-thumb-link video-fallback">▶</a>`;
 
-    card.innerHTML = `
-        ${thumbHtml}
-        <strong class="video-title" title="${escapeAttr(title)}">${escapeHtml(title)}</strong>
-      `;
+      card.innerHTML = thumbHtml;
 
       if (isAdmin()) {
         const del = document.createElement('button');
         del.type = 'button';
-        del.className = 'btn btn-danger btn-sm mt-sm';
-        del.textContent = 'Retirer';
-        del.addEventListener('click', () => {
+        del.className = 'video-del-badge';
+        del.title = 'Retirer cette vidéo';
+        del.textContent = '✕';
+        del.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
           theme.videos.splice(idx, 1);
           renderThemeDetail();
         });
