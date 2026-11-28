@@ -434,6 +434,14 @@ function renderThemesList() {
   });
 }
 
+function extractYoutubeId(url) {
+  const str = String(url || '').trim();
+  const match = str.match(
+    /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  return match ? match[1] : '';
+}
+
 function renderThemeDetail() {
   const panel = document.getElementById('themeDetailPanel');
   const theme = getCurrentTheme();
@@ -455,7 +463,19 @@ function renderThemeDetail() {
       card.className = 'video-card';
       const url = typeof v === 'string' ? v : (v.url || '');
       const title = typeof v === 'string' ? `Vidéo ${idx + 1}` : (v.titre || `Vidéo ${idx + 1}`);
-      card.innerHTML = `<strong>${escapeHtml(title)}</strong><div class="mt-sm"><a href="${escapeAttr(url)}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`;
+      const videoId = extractYoutubeId(url);
+      const thumbHtml = videoId
+        ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener" class="video-thumb-link">
+             <img src="https://img.youtube.com/vi/${escapeAttr(videoId)}/hqdefault.jpg" alt="${escapeAttr(title)}" class="video-thumb" loading="lazy" />
+           </a>`
+        : '';
+
+      card.innerHTML = `
+        ${thumbHtml}
+        <strong class="video-title">${escapeHtml(title)}</strong>
+        <div class="mt-sm"><a href="${escapeAttr(url)}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>
+      `;
+
       if (isAdmin()) {
         const del = document.createElement('button');
         del.type = 'button';
@@ -474,6 +494,7 @@ function renderThemeDetail() {
   renderSeancesTabs(theme);
   renderAteliersForCurrentSeance();
 }
+
 
 function renderSeancesTabs(theme) {
   const tabsEl = document.getElementById('seancesTabs');
