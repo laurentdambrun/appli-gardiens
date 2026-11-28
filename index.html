@@ -166,11 +166,69 @@
 
           <div class="active-session-grid">
             <div class="active-left-col">
-              <div id="activeRing" class="countdown-ring">
-                <div class="countdown-ring-inner">
+                            <div id="activeClockWrap" class="clock-dial-wrap is-effort">
+                <svg class="clock-svg" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="clockGradEffort" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#009CA6" />
+                      <stop offset="100%" stop-color="#003B5C" />
+                    </linearGradient>
+                    <linearGradient id="clockGradRecup" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#E0BE74" />
+                      <stop offset="100%" stop-color="#C5A059" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Cercle extérieur subtil -->
+                  <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(0, 59, 92, 0.08)" stroke-width="1.5" />
+
+                  <!-- Piste de fond -->
+                  <circle cx="100" cy="100" r="78" fill="none" stroke="#E2E8F0" stroke-width="12" />
+
+                  <!-- Graduations discrètes (12 repères) -->
+                  <g class="clock-ticks" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round">
+                    <line x1="100" y1="10" x2="100" y2="16" />
+                    <line x1="145" y1="22" x2="142" y2="27" />
+                    <line x1="178" y1="55" x2="173" y2="58" />
+                    <line x1="190" y1="100" x2="184" y2="100" />
+                    <line x1="178" y1="145" x2="173" y2="142" />
+                    <line x1="145" y1="178" x2="142" y2="173" />
+                    <line x1="100" y1="190" x2="100" y2="184" />
+                    <line x1="55" y1="178" x2="58" y2="173" />
+                    <line x1="22" y1="145" x2="27" y2="142" />
+                    <line x1="10" y1="100" x2="16" y2="100" />
+                    <line x1="22" y1="55" x2="27" y2="58" />
+                    <line x1="55" y1="22" x2="58" y2="27" />
+                  </g>
+
+                  <!-- Arc de progression (rayon 78 => circonférence ≈ 490.09) -->
+                  <circle
+                    id="clockProgressCircle"
+                    class="clock-progress"
+                    cx="100"
+                    cy="100"
+                    r="78"
+                    fill="none"
+                    stroke="url(#clockGradEffort)"
+                    stroke-width="12"
+                    stroke-linecap="round"
+                    stroke-dasharray="490.09"
+                    stroke-dashoffset="0"
+                    transform="rotate(-90 100 100)"
+                  />
+
+                  <!-- Point / curseur lumineux en bout d'arc -->
+                  <g id="clockKnobGroup" transform="rotate(0 100 100)">
+                    <circle id="clockKnobDot" cx="100" cy="22" r="6.5" fill="#003B5C" stroke="#FFFFFF" stroke-width="2.5" />
+                  </g>
+                </svg>
+
+                <div class="clock-center-readout">
                   <span id="activeCountdownNumber" class="countdown-number">45</span>
+                  <span id="clockSubLabel" class="clock-sub-label">SEC</span>
                 </div>
               </div>
+
               <div id="activeExerciseName" class="active-exercise-name">SQUAT JUMP</div>
               <div id="activeNextUpBox" class="next-up-box">À suivre : Récupération (30s)</div>
             </div>
