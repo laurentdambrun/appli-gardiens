@@ -15,15 +15,6 @@ const EQUIPEMENTS = [
   'Ballons'
 ];
 
-const CRITERES = [
-  { key: 'implication', label: 'Implication' },
-  { key: 'priseDeBalle', label: 'Prise de balle' },
-  { key: 'vivacite', label: 'Vivacité' },
-  { key: 'plongeon', label: 'Plongeon' },
-  { key: 'jeuAuPied', label: 'Jeu au pied' },
-  { key: 'degagement', label: 'Dégagement' }
-];
-
 const state = {
   identifiant: '',
   motDePasse: '',
@@ -41,7 +32,6 @@ const state = {
   quota: { completedCount: 0, maxQuota: 3, blocked: false },
   messageRepos: '',
   comptes: [],
-  evaluations: [],
   selectedThemeId: '',
   selectedSeanceId: '',
   renfoFormat: 15,
@@ -61,8 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initServiceWorker();
   initInstallPrompt();
   bindEvents();
-  const evalDate = document.getElementById('evalDateInput');
-  if (evalDate) evalDate.valueAsDate = new Date();
   applyAppearance(state.apparence);
   renderRenforcementTab();
 });
@@ -157,7 +145,13 @@ function bindEvents() {
     if (seance) {
       seance.titre = e.target.value;
       renderSeancesTabs(getCurrentTheme());
-      populateEvalSelectors();
+    }
+  });
+  document.getElementById('seanceDateInput').addEventListener('change', (e) => {
+    const seance = getCurrentSeance();
+    if (seance) {
+      seance.date = e.target.value;
+      renderSeancesTabs(getCurrentTheme());
     }
   });
   document.getElementById('addAtelierBtn').addEventListener('click', addAtelierToCurrentSeance);
@@ -175,14 +169,6 @@ function bindEvents() {
 
   // Contrôles de la séance de renforcement / vue focus
   bindRenfoEvents();
-
-  // Évaluations
-  document.getElementById('evalThemeSelect').addEventListener('change', () => {
-    populateEvalSeances();
-    renderEvalTable();
-  });
-  document.getElementById('evalSeanceSelect').addEventListener('change', renderEvalTable);
-  document.getElementById('saveEvaluationsBtn').addEventListener('click', saveEvaluations);
 
   // Comptes & Photos
   document.getElementById('comptePhotoFile').addEventListener('change', async (e) => {
@@ -299,10 +285,8 @@ function applySessionPayload(user, data) {
 
   if (isAdmin()) {
     state.comptes = Array.isArray(data.comptes) ? data.comptes : [];
-    state.evaluations = Array.isArray(data.evaluations) ? data.evaluations : [];
   } else {
     state.comptes = [];
-    state.evaluations = [];
   }
 
   applyAppearance(state.apparence);
@@ -326,8 +310,6 @@ function applySessionPayload(user, data) {
   renderRenforcementTab();
 
   if (isAdmin()) {
-    populateEvalSelectors();
-    renderEvalTable();
     renderComptesList();
     populateCharteForm();
     renderAdminRenfoList();
@@ -495,6 +477,12 @@ function renderThemeDetail() {
   renderAteliersForCurrentSeance();
 }
 
+function formatSeanceDateFr(isoDate) {
+  if (!isoDate) return '';
+  const parts = String(isoDate).split('-');
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
 
 function renderSeancesTabs(theme) {
   const tabsEl = document.getElementById('seancesTabs');
@@ -509,7 +497,9 @@ function renderSeancesTabs(theme) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chip' + (seance.id === state.selectedSeanceId ? ' active' : '');
-    btn.textContent = seance.titre || seance.id;
+    const titre = seance.titre || seance.id;
+    const dateFr = formatSeanceDateFr(seance.date);
+    btn.textContent = dateFr ? `${titre} (${dateFr})` : titre;
     btn.addEventListener('click', () => {
       state.selectedSeanceId = seance.id;
       renderSeancesTabs(theme);
@@ -523,6 +513,7 @@ function renderSeancesTabs(theme) {
   if (isAdmin() && currentSeance) {
     editorBar.classList.remove('hidden');
     document.getElementById('seanceTitleInput').value = currentSeance.titre || '';
+    document.getElementById('seanceDateInput').value = currentSeance.date || '';
   } else {
     editorBar.classList.add('hidden');
   }
@@ -1096,11 +1087,11 @@ function addSeanceToCurrentTheme() {
   if (!titre) return;
   theme.seances = theme.seances || [];
   const id = 'SEANCE_' + Date.now();
-  theme.seances.push({ id, titre: titre.trim(), ateliers: [] });
+  const todayIso = new Date().toISOString().slice(0, 10);
+  theme.seances.push({ id, titre: titre.trim(), date: todayIso, ateliers: [] });
   state.selectedSeanceId = id;
   renderSeancesTabs(theme);
   renderAteliersForCurrentSeance();
-  populateEvalSelectors();
 }
 
 function deleteCurrentSeance() {
@@ -1113,7 +1104,6 @@ function deleteCurrentSeance() {
   state.selectedSeanceId = theme.seances[0] ? theme.seances[0].id : '';
   renderSeancesTabs(theme);
   renderAteliersForCurrentSeance();
-  populateEvalSelectors();
 }
 
 function addAtelierToCurrentSeance() {
@@ -1422,124 +1412,6 @@ async function finishRenfoSession() {
   } catch (e) {
     renderRenforcementTab();
     showToast('Erreur lors de l’enregistrement de fin de séance.');
-  }
-}
-
-/* =========================
-   ÉVALUATIONS PAR SÉANCE (ADMIN)
-   ========================= */
-
-function populateEvalSelectors() {
-  if (!isAdmin()) return;
-  const themeSel = document.getElementById('evalThemeSelect');
-  themeSel.innerHTML = '';
-  state.themes.forEach((t) => {
-    const opt = document.createElement('option');
-    opt.value = t.id;
-    opt.textContent = t.titre || t.id;
-    themeSel.appendChild(opt);
-  });
-  populateEvalSeances();
-}
-
-function populateEvalSeances() {
-  const themeId = document.getElementById('evalThemeSelect').value;
-  const seanceSel = document.getElementById('evalSeanceSelect');
-  seanceSel.innerHTML = '';
-  const theme = state.themes.find((t) => t.id === themeId);
-  const seances = theme && Array.isArray(theme.seances) ? theme.seances : [];
-  seances.forEach((s) => {
-    const opt = document.createElement('option');
-    opt.value = s.id;
-    opt.textContent = s.titre || s.id;
-    seanceSel.appendChild(opt);
-  });
-}
-
-function renderEvalTable() {
-  if (!isAdmin()) return;
-  const tbody = document.getElementById('evalTableBody');
-  tbody.innerHTML = '';
-
-  const joueuses = state.comptes.filter((c) => c.role === 'JOUEUSE');
-  joueuses.forEach((j) => {
-    const tr = document.createElement('tr');
-    tr.dataset.joueuse = j.identifiant;
-
-    const avatarHtml = j.photo
-      ? `<img src="${escapeAttr(j.photo)}" class="avatar-sm" alt="" />`
-      : `<span class="avatar-initials-sm">${escapeHtml(j.identifiant.slice(0, 2).toUpperCase())}</span>`;
-
-    const criteresHtml = CRITERES.map((c) => `
-      <td>
-        <input type="number" min="1" max="10" value="7" class="score-input" data-crit="${c.key}" />
-      </td>
-    `).join('');
-
-    tr.innerHTML = `
-      <td class="player-cell">
-        <div class="row gap-sm">
-          ${avatarHtml}
-          <strong>${escapeHtml(j.identifiant)}</strong>
-        </div>
-      </td>
-      <td>
-        <input type="checkbox" class="presence-cb" checked />
-      </td>
-      ${criteresHtml}
-    `;
-
-    const cb = tr.querySelector('.presence-cb');
-    const inputs = Array.from(tr.querySelectorAll('.score-input'));
-    const syncPresence = () => {
-      inputs.forEach((inp) => {
-        inp.disabled = !cb.checked;
-      });
-    };
-    cb.addEventListener('change', syncPresence);
-    syncPresence();
-
-    tbody.appendChild(tr);
-  });
-}
-
-async function saveEvaluations() {
-  if (!isAdmin()) return;
-  const dateSeance = document.getElementById('evalDateInput').value;
-  const themeId = document.getElementById('evalThemeSelect').value;
-  const seanceId = document.getElementById('evalSeanceSelect').value;
-
-  if (!dateSeance || !seanceId) {
-    showToast('Choisis une date et une séance.');
-    return;
-  }
-
-  const evaluations = [];
-  document.querySelectorAll('#evalTableBody tr').forEach((tr) => {
-    const identifiantJoueuse = tr.dataset.joueuse;
-    const presente = tr.querySelector('.presence-cb').checked;
-    const row = { identifiantJoueuse, presente };
-    CRITERES.forEach((c) => {
-      const inp = tr.querySelector(`.score-input[data-crit="${c.key}"]`);
-      row[c.key] = presente ? Number(inp.value || 5) : null;
-    });
-    evaluations.push(row);
-  });
-
-  try {
-    const res = await callApi('saveEvaluations', {
-      dateSeance,
-      themeId,
-      seanceId,
-      evaluations
-    });
-    if (res.ok) {
-      showToast('Évaluations enregistrées.');
-    } else {
-      showToast(res.error || 'Erreur d’enregistrement.');
-    }
-  } catch (e) {
-    showToast('Erreur réseau.');
   }
 }
 
