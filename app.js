@@ -48,7 +48,7 @@ const state = {
   timerInterval: null,
   timerRunning: false,
   timerSeconds: 45,
-  timerPhase: 'EFFORT', // 'EFFORT' ou 'RECUP'
+  timerPhase: 'EFFORT',
   currentExerciseIndex: 0,
   sessionLoggedStart: false,
   draftComptePhoto: '',
@@ -160,23 +160,19 @@ function bindEvents() {
   });
   document.getElementById('addAtelierBtn').addEventListener('click', addAtelierToCurrentSeance);
 
-  // Renforcement
+  // Choix du format de renforcement
   document.querySelectorAll('.format-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.format-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       state.renfoFormat = Number(btn.dataset.format);
       stopTimer();
-      state.currentExerciseIndex = 0;
-      state.timerPhase = 'EFFORT';
-      state.timerSeconds = 45;
       renderRenforcementTab();
     });
   });
 
-  document.getElementById('startRenfoBtn').addEventListener('click', startRenfoTimer);
-  document.getElementById('pauseRenfoBtn').addEventListener('click', pauseRenfoTimer);
-  document.getElementById('finishRenfoBtn').addEventListener('click', finishRenfoSession);
+  // Contrôles de la séance de renforcement / vue focus
+  bindRenfoEvents();
 
   // Évaluations
   document.getElementById('evalThemeSelect').addEventListener('change', () => {
@@ -240,6 +236,20 @@ function bindEvents() {
   });
 }
 
+function bindRenfoEvents() {
+  document.getElementById('startRenfoBtn').addEventListener('click', startRenfoTimer);
+  document.getElementById('togglePauseActiveBtn').addEventListener('click', () => {
+    if (state.timerRunning) {
+      pauseRenfoTimer();
+      document.getElementById('togglePauseActiveBtn').textContent = 'Reprendre';
+    } else {
+      startRenfoTimer();
+      document.getElementById('togglePauseActiveBtn').textContent = 'Pause';
+    }
+  });
+  document.getElementById('quitActiveSessionBtn').addEventListener('click', finishRenfoSession);
+}
+
 async function onLoginSubmit(e) {
   e.preventDefault();
   const identifiant = document.getElementById('loginIdentifiant').value.trim();
@@ -285,7 +295,6 @@ function applySessionPayload(user, data) {
   state.quota = data.quota || { completedCount: 0, maxQuota: 3, blocked: false };
   state.messageRepos = data.messageRepos || '';
 
-  // Sécurité : jamais d'évaluations ni de comptes côté JOUEUSE
   if (isAdmin()) {
     state.comptes = Array.isArray(data.comptes) ? data.comptes : [];
     state.evaluations = Array.isArray(data.evaluations) ? data.evaluations : [];
@@ -433,7 +442,6 @@ function renderThemeDetail() {
   panel.classList.remove('hidden');
   document.getElementById('selectedThemeTitle').textContent = theme.titre || theme.id;
 
-  // Vidéos YouTube
   const videosEl = document.getElementById('themeVideosList');
   videosEl.innerHTML = '';
   const videos = Array.isArray(theme.videos) ? theme.videos : [];
@@ -547,7 +555,6 @@ function renderAteliersForCurrentSeance() {
     const grid = document.createElement('div');
     grid.className = 'atelier-grid';
 
-    // Colonne Schéma sur terrain vert
     const schemaCol = document.createElement('div');
     if (editable) {
       const toolbar = document.createElement('div');
@@ -628,7 +635,6 @@ function renderAteliersForCurrentSeance() {
     zoomBtn.addEventListener('click', () => openSchemaModal(atelier));
     schemaCol.appendChild(zoomBtn);
 
-    // Colonne Commentaires
     const commentCol = document.createElement('div');
     commentCol.innerHTML = `<label class="field"><span>Commentaires de l'atelier</span></label>`;
     if (editable) {
@@ -657,7 +663,6 @@ function renderAteliersForCurrentSeance() {
 function renderPitchSurface(container, schema, editable) {
   container.innerHTML = '';
 
-  // Lignes du terrain / demi-terrain optionnel
   const svgLines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgLines.setAttribute('viewBox', '0 0 100 75');
   svgLines.classList.add('pitch-lines');
@@ -674,7 +679,6 @@ function renderPitchSurface(container, schema, editable) {
   svgLines.innerHTML = linesMarkup;
   container.appendChild(svgLines);
 
-  // Calque des flèches droites
   const svgArrows = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgArrows.setAttribute('viewBox', '0 0 100 75');
   svgArrows.classList.add('pitch-arrows-layer');
@@ -696,7 +700,6 @@ function renderPitchSurface(container, schema, editable) {
   svgArrows.innerHTML = defs + arrowsSvg;
   container.appendChild(svgArrows);
 
-  // Équipements positionnés
   (schema.equipements || []).forEach((eq) => {
     const el = document.createElement('div');
     el.className = 'pitch-item' + (editable ? '' : ' readonly');
@@ -834,6 +837,10 @@ function getExercisesForCurrentFormat() {
 }
 
 function renderRenforcementTab() {
+  const isActive = Boolean(state.timerRunning || state.sessionLoggedStart);
+  document.getElementById('renfoSetupView').classList.toggle('hidden', isActive);
+  document.getElementById('renfoActiveView').classList.toggle('hidden', !isActive);
+
   const banner = document.getElementById('quotaBanner');
   const completed = Number(state.quota.completedCount || 0);
   const maxQuota = Number(state.quota.maxQuota || 3);
@@ -847,10 +854,19 @@ function renderRenforcementTab() {
     banner.textContent = `Quota semaine civile : ${completed} / ${maxQuota} séance(s) terminée(s).`;
   }
 
+  const exos = getExercisesForCurrentFormat();
+  document.getElementById('setupExerciseCount').textContent =
+    `${exos.length} séquence(s) • Format ${state.renfoFormat} min`;
+
+  const first = exos[0];
+  document.getElementById('previewMoveTitle').textContent = first ? first.titre : 'Aucun exercice';
+  document.getElementById('previewMoveDiagram').innerHTML = first
+    ? (first.schemaMouvement || '')
+    : '';
+  document.getElementById('previewMoveConsigne').textContent = first ? (first.consigne || '') : '';
+
   const listEl = document.getElementById('renfoExercisesList');
   listEl.innerHTML = '';
-  const exos = getExercisesForCurrentFormat();
-
   if (exos.length === 0) {
     listEl.innerHTML = '<p class="muted">Aucun exercice configuré pour ce format.</p>';
   } else {
@@ -865,27 +881,53 @@ function renderRenforcementTab() {
     });
   }
 
-  renderCurrentExerciseVisual();
-  updateTimerDisplay();
+  if (isActive) {
+    renderActiveFocusScreen();
+  }
 }
 
-function renderCurrentExerciseVisual() {
+function renderActiveFocusScreen() {
   const exos = getExercisesForCurrentFormat();
-  const current = exos[state.currentExerciseIndex % Math.max(1, exos.length)];
-  const titleEl = document.getElementById('currentMoveTitle');
-  const diagEl = document.getElementById('currentMoveDiagram');
-  const consigneEl = document.getElementById('currentMoveConsigne');
+  const total = Math.max(1, exos.length);
+  const idx = state.currentExerciseIndex % total;
+  const current = exos[idx] || { titre: 'EXERCICE', schemaMouvement: '' };
+  const nextExo = exos[(idx + 1) % total] || current;
 
-  if (!current) {
-    titleEl.textContent = 'Aucun exercice';
-    diagEl.innerHTML = '';
-    consigneEl.textContent = '';
-    return;
+  document.getElementById('activeSessionTitle').textContent = `Séance Plio - ${state.renfoFormat} min`;
+  document.getElementById('activeSequenceLabel').textContent = `Séquence ${idx + 1}/${total}`;
+
+  const barEl = document.getElementById('activeProgressBar');
+  barEl.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'seq-seg' + (i < idx ? ' done' : i === idx ? ' current' : '');
+    barEl.appendChild(seg);
   }
 
-  titleEl.textContent = current.titre;
-  consigneEl.textContent = current.consigne || '';
-  diagEl.innerHTML = current.schemaMouvement || `<span class="muted">Schéma : ${escapeHtml(current.titre)}</span>`;
+  const phaseEl = document.getElementById('activePhaseBanner');
+  const ringEl = document.getElementById('activeRing');
+  const isEffort = state.timerPhase === 'EFFORT';
+  const duration = isEffort ? 45 : 30;
+  const pct = Math.max(0, Math.min(100, (state.timerSeconds / duration) * 100));
+
+  phaseEl.textContent = isEffort ? 'EFFORT' : 'RÉCUPÉRATION';
+  phaseEl.classList.toggle('is-recup', !isEffort);
+
+  ringEl.style.setProperty('--progress', `${pct}%`);
+  ringEl.style.setProperty('--ring-color', isEffort ? 'var(--vichy-teal)' : 'var(--vichy-gold)');
+
+  document.getElementById('activeCountdownNumber').textContent = String(state.timerSeconds);
+  document.getElementById('activeExerciseName').textContent =
+    isEffort ? String(current.titre || '').toUpperCase() : 'RÉCUPÉRATION ACTIVE';
+
+  document.getElementById('activeNextUpBox').textContent = isEffort
+    ? 'À suivre : Récupération (30s)'
+    : `À suivre : ${nextExo.titre} (45s)`;
+
+  document.getElementById('activeDiagramContainer').innerHTML =
+    current.schemaMouvement || `<span class="muted">${escapeHtml(current.titre || '')}</span>`;
+
+  document.getElementById('togglePauseActiveBtn').textContent = state.timerRunning ? 'Pause' : 'Reprendre';
 }
 
 async function startRenfoTimer() {
@@ -899,10 +941,18 @@ async function startRenfoTimer() {
     callApi('logRenfo', { formatMin: state.renfoFormat, statut: 'LANCEE' }).catch(() => {});
   }
 
-  if (state.timerRunning) return;
-  state.timerRunning = true;
-  renderCurrentExerciseVisual();
+  document.getElementById('renfoSetupView').classList.add('hidden');
+  document.getElementById('renfoActiveView').classList.remove('hidden');
 
+  if (state.timerRunning) {
+    renderActiveFocusScreen();
+    return;
+  }
+
+  state.timerRunning = true;
+  renderActiveFocusScreen();
+
+  clearInterval(state.timerInterval);
   state.timerInterval = setInterval(() => {
     state.timerSeconds--;
     if (state.timerSeconds <= 0) {
@@ -913,37 +963,38 @@ async function startRenfoTimer() {
         state.timerPhase = 'EFFORT';
         state.timerSeconds = 45;
         state.currentExerciseIndex++;
-        renderCurrentExerciseVisual();
       }
     }
-    updateTimerDisplay();
+    renderActiveFocusScreen();
   }, 1000);
 }
 
 function pauseRenfoTimer() {
   state.timerRunning = false;
   clearInterval(state.timerInterval);
-  updateTimerDisplay();
+  renderActiveFocusScreen();
 }
 
 function stopTimer() {
   state.timerRunning = false;
   clearInterval(state.timerInterval);
   state.sessionLoggedStart = false;
-}
-
-function updateTimerDisplay() {
-  const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
-  const secs = String(state.timerSeconds % 60).padStart(2, '0');
-  document.getElementById('timerClock').textContent = `${mins}:${secs}`;
-  document.getElementById('timerPhaseLabel').textContent =
-    state.timerPhase === 'EFFORT' ? 'EFFORT (45s)' : 'RÉCUPÉRATION (30s)';
-  document.getElementById('timerStepInfo').textContent =
-    `Bloc #${state.currentExerciseIndex + 1} • Format ${state.renfoFormat} min`;
+  state.timerPhase = 'EFFORT';
+  state.timerSeconds = 45;
+  state.currentExerciseIndex = 0;
 }
 
 async function finishRenfoSession() {
+  const wasStarted = state.sessionLoggedStart;
   stopTimer();
+  document.getElementById('renfoActiveView').classList.add('hidden');
+  document.getElementById('renfoSetupView').classList.remove('hidden');
+
+  if (!wasStarted) {
+    renderRenforcementTab();
+    return;
+  }
+
   const ressenti = prompt('Ressenti sur la séance (optionnel, ex. : Bon rythme / Jambes lourdes) :') || '';
   try {
     const res = await callApi('logRenfo', {
@@ -959,13 +1010,11 @@ async function finishRenfoSession() {
     }
     if (res.ok) {
       state.quota = res.quota;
-      state.timerPhase = 'EFFORT';
-      state.timerSeconds = 45;
-      state.currentExerciseIndex = 0;
       renderRenforcementTab();
       showToast(res.messageRepos || 'Séance terminée enregistrée.');
     }
   } catch (e) {
+    renderRenforcementTab();
     showToast('Erreur lors de l’enregistrement de fin de séance.');
   }
 }
@@ -1267,7 +1316,7 @@ function renderAdminRenfoList() {
   const wrap = document.getElementById('adminRenfoList');
   wrap.innerHTML = '';
 
-  state.renforcement.forEach((ex, idx) => {
+  state.renforcement.forEach((ex) => {
     const row = document.createElement('div');
     row.className = 'card';
     row.innerHTML = `
@@ -1302,7 +1351,8 @@ function renderAdminRenfoList() {
       ex.consigne = e.target.value;
     });
     row.querySelector('button').addEventListener('click', () => {
-      state.renforcement.splice(idx, 1);
+      const idx = state.renforcement.indexOf(ex);
+      if (idx !== -1) state.renforcement.splice(idx, 1);
       renderAdminRenfoList();
     });
 
