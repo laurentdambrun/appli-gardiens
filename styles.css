@@ -305,31 +305,51 @@ h2, h3, h4 {
 }
 
 /* =========================
-   CARTES VIDÉO COMPACTES + OVERLAY (THÈME SOMBRE VICHY)
+   CARROUSEL HORIZONTAL VIDÉOS YOUTUBE (VIGNETTES SEULES)
    ========================= */
 
 .video-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  display: flex;
+  flex-direction: row;
   gap: 0.65rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0.15rem 0.55rem;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Barre de défilement fine et discrète aux couleurs Vichy */
+.video-grid::-webkit-scrollbar {
+  height: 5px;
+}
+
+.video-grid::-webkit-scrollbar-track {
+  background: rgba(0, 59, 92, 0.08);
+  border-radius: 999px;
+}
+
+.video-grid::-webkit-scrollbar-thumb {
+  background: var(--vichy-teal);
+  border-radius: 999px;
 }
 
 .video-card {
-  border: 1px solid rgba(0, 156, 166, 0.28);
+  position: relative;
+  flex: 0 0 156px;
+  scroll-snap-align: start;
+  border: 1.5px solid rgba(0, 156, 166, 0.35);
   border-radius: 10px;
-  padding: 0.5rem;
+  padding: 0.35rem;
   background: linear-gradient(160deg, #003B5C 0%, #002338 100%);
-  color: #F8FAFC;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  box-shadow: 0 4px 12px rgba(0, 35, 56, 0.18);
+  box-shadow: 0 4px 12px rgba(0, 35, 56, 0.2);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .video-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(0, 35, 56, 0.28);
+  box-shadow: 0 8px 18px rgba(0, 35, 56, 0.3);
   border-color: var(--vichy-gold);
 }
 
@@ -341,7 +361,14 @@ h2, h3, h4 {
   border-radius: 7px;
   overflow: hidden;
   background: #071926;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.video-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--vichy-gold);
+  font-size: 1.2rem;
+  text-decoration: none;
 }
 
 .video-thumb {
@@ -359,10 +386,10 @@ h2, h3, h4 {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 27, 45, 0.1) 0%,
-    rgba(0, 27, 45, 0.58) 100%
+    rgba(0, 27, 45, 0.08) 0%,
+    rgba(0, 27, 45, 0.52) 100%
   );
-  opacity: 0.78;
+  opacity: 0.75;
   transition: opacity 0.25s ease;
   z-index: 1;
 }
@@ -382,45 +409,51 @@ h2, h3, h4 {
   font-size: 0.75rem;
   color: #102A43;
   background: var(--vichy-gold);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
   z-index: 2;
 }
 
-.video-thumb-link:hover .video-thumb,
 .video-card:hover .video-thumb {
-  transform: scale(1.07);
+  transform: scale(1.08);
   filter: brightness(0.92);
 }
 
-.video-thumb-link:hover::before,
 .video-card:hover .video-thumb-link::before {
   opacity: 0.95;
 }
 
-.video-thumb-link:hover::after,
 .video-card:hover .video-thumb-link::after {
-  transform: translate(-50%, -50%) scale(1.12);
+  transform: translate(-50%, -50%) scale(1.14);
   background: var(--vichy-teal);
   color: #FFFFFF;
 }
 
-.video-title {
-  display: block;
-  font-size: 0.8rem;
-  line-height: 1.25;
+/* Petit bouton suppression admin superposé en haut à droite */
+.video-del-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(185, 28, 28, 0.92);
   color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.video-card .btn-danger {
-  align-self: flex-start;
-  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .video-grid {
+    scroll-behavior: auto;
+  }
   .video-card,
   .video-thumb,
   .video-thumb-link::before,
