@@ -472,8 +472,8 @@ function renderThemeDetail() {
 
       card.innerHTML = `
         ${thumbHtml}
-        <strong class="video-title">${escapeHtml(title)}</strong>
-        <div class="mt-sm"><a href="${escapeAttr(url)}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>
+        <strong class="video-title" title="${escapeAttr(title)}">${escapeHtml(title)}</strong>
+        <div><a href="${escapeAttr(url)}" target="_blank" rel="noopener" class="video-link-text">Voir sur YouTube</a></div>
       `;
 
       if (isAdmin()) {
