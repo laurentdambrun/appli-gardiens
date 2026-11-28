@@ -528,6 +528,113 @@ function renderSeancesTabs(theme) {
   }
 }
 
+const EQUIPEMENT_DEFS = {
+  'Grand but': {
+    svg: '<svg viewBox="0 0 36 22"><path d="M3 20V4h30v16" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M6 6h24v13H6z" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="2 2"/></svg>'
+  },
+  'Petit but': {
+    svg: '<svg viewBox="0 0 28 18"><path d="M3 16V4h22v12" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><path d="M5 6h18v9H5z" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="1"/></svg>'
+  },
+  'Plots': {
+    svg: '<svg viewBox="0 0 24 24"><polygon points="12,3 19,19 5,19" fill="#FF6B00" stroke="#FFFFFF" stroke-width="1.3"/><rect x="3" y="19" width="18" height="2.6" rx="1" fill="#FF6B00" stroke="#FFFFFF" stroke-width="1"/></svg>'
+  },
+  'Coupelles': {
+    svg: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.5" ry="4" fill="#FACC15" stroke="#1E293B" stroke-width="1.2"/><ellipse cx="12" cy="12.5" rx="4" ry="1.6" fill="#FEF08A"/></svg>'
+  },
+  'Cerceaux': {
+    svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="#38BDF8" stroke-width="3"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="#FFFFFF" stroke-width="0.8"/></svg>'
+  },
+  'Haies': {
+    svg: '<svg viewBox="0 0 28 22"><path d="M4 19V7h20v12" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><line x1="2" y1="19" x2="7" y2="19" stroke="#FFFFFF" stroke-width="2.2"/><line x1="21" y1="19" x2="26" y2="19" stroke="#FFFFFF" stroke-width="2.2"/></svg>'
+  },
+  'Échelle de rythme': {
+    svg: '<svg viewBox="0 0 36 18"><rect x="2" y="3" width="32" height="12" fill="none" stroke="#FACC15" stroke-width="1.8"/><line x1="10" y1="3" x2="10" y2="15" stroke="#FACC15" stroke-width="1.6"/><line x1="18" y1="3" x2="18" y2="15" stroke="#FACC15" stroke-width="1.6"/><line x1="26" y1="3" x2="26" y2="15" stroke="#FACC15" stroke-width="1.6"/></svg>'
+  },
+  'Piquets': {
+    svg: '<svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="20" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/><ellipse cx="12" cy="20" rx="5" ry="2" fill="#1E293B"/></svg>'
+  },
+  'Bosses souples': {
+    svg: '<svg viewBox="0 0 26 20"><path d="M3 16 Q13 3 23 16 Z" fill="#A855F7" stroke="#FFFFFF" stroke-width="1.3"/></svg>'
+  },
+  'Chasubles': {
+    svg: '<svg viewBox="0 0 24 24"><path d="M7 4h3l2 3 2-3h3l2 5-2 2v9H7v-9L5 9z" fill="#22C55E" stroke="#FFFFFF" stroke-width="1.2"/></svg>'
+  },
+  'Élastiques': {
+    svg: '<svg viewBox="0 0 28 18"><path d="M3 9 Q9 3 14 9 T25 9" fill="none" stroke="#EC4899" stroke-width="2.6" stroke-linecap="round"/><circle cx="3" cy="9" r="2" fill="#FFFFFF"/><circle cx="25" cy="9" r="2" fill="#FFFFFF"/></svg>'
+  },
+  'Ballons': {
+    svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/><polygon points="12,8 15,10.5 13.8,14 10.2,14 9,10.5" fill="#0F172A"/></svg>'
+  }
+};
+
+const ARROW_TYPES = [
+  { key: 'straight', label: 'Flèche droite' },
+  { key: 'dashed', label: 'Pointillés' },
+  { key: 'curveLeft', label: 'Arrondie gauche' },
+  { key: 'curveRight', label: 'Arrondie droite' }
+];
+
+function getEquipementIconSvg(type) {
+  return (EQUIPEMENT_DEFS[type] && EQUIPEMENT_DEFS[type].svg)
+    || '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#C5A059" stroke="#FFFFFF" stroke-width="1.5"/></svg>';
+}
+
+function buildArrowSvgMarkup(f, isPreview = false) {
+  const x1 = Number(f.x1 ?? 20);
+  const y1 = Number(f.y1 ?? 50);
+  const x2 = Number(f.x2 ?? 70);
+  const y2 = Number(f.y2 ?? 50);
+  const type = f.type || 'straight';
+
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const bend = Math.min(18, len * 0.28);
+
+  let d = `M ${x1} ${y1} L ${x2} ${y2}`;
+  if (type === 'curveLeft') {
+    const cx = (x1 + x2) / 2 + nx * bend;
+    const cy = (y1 + y2) / 2 + ny * bend;
+    d = `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
+  } else if (type === 'curveRight') {
+    const cx = (x1 + x2) / 2 - nx * bend;
+    const cy = (y1 + y2) / 2 - ny * bend;
+    d = `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
+  }
+
+  const dash = type === 'dashed' ? ' stroke-dasharray="2.4 1.8"' : '';
+  const opacity = isPreview ? ' opacity="0.75"' : '';
+  return `<path d="${d}" fill="none" stroke="#C5A059" stroke-width="1.25" stroke-linecap="round"${dash}${opacity} marker-end="url(#arrowHeadGold)" />`;
+}
+
+function renderLegendInto(legendEl, schema) {
+  if (!legendEl) return;
+  const counts = new Map();
+  (schema.equipements || []).forEach((eq) => {
+    const key = eq.type || 'Objet';
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+
+  legendEl.innerHTML = '';
+  if (counts.size === 0) {
+    legendEl.innerHTML = '<span class="legend-empty">Aucun objet placé sur le schéma.</span>';
+    return;
+  }
+
+  counts.forEach((count, type) => {
+    const item = document.createElement('div');
+    item.className = 'legend-chip';
+    item.innerHTML = `
+      <span class="legend-icon">${getEquipementIconSvg(type)}</span>
+      <span class="legend-name">${escapeHtml(type)}</span>
+      <span class="legend-count">× ${count}</span>
+    `;
+    legendEl.appendChild(item);
+  });
+}
+
 function renderAteliersForCurrentSeance() {
   const container = document.getElementById('ateliersContainer');
   container.innerHTML = '';
@@ -546,118 +653,207 @@ function renderAteliersForCurrentSeance() {
   const editable = isAdmin();
 
   seance.ateliers.forEach((atelier, aIdx) => {
-    atelier.schema = atelier.schema || { demiTerrain: true, equipements: [], fleches: [] };
+    atelier.schema = atelier.schema || { equipements: [], fleches: [] };
     atelier.schema.equipements = Array.isArray(atelier.schema.equipements) ? atelier.schema.equipements : [];
     atelier.schema.fleches = Array.isArray(atelier.schema.fleches) ? atelier.schema.fleches : [];
+    if (typeof atelier._expanded !== 'boolean') {
+      atelier._expanded = editable && aIdx === 0;
+    }
 
     const card = document.createElement('div');
-    card.className = 'atelier-card';
+    card.className = 'atelier-accordion' + (atelier._expanded ? ' is-open' : '');
 
-    const header = document.createElement('div');
-    header.className = 'row-between wrap gap-sm';
+    /* --- BANDEAU TITRE CLIQUABLE --- */
+    const banner = document.createElement('div');
+    banner.className = 'atelier-banner';
+    banner.setAttribute('role', 'button');
+    banner.setAttribute('tabindex', '0');
+    banner.setAttribute('aria-expanded', String(atelier._expanded));
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'atelier-banner-title';
+    titleSpan.textContent = atelier.nom || `Atelier ${aIdx + 1}`;
+
+    const rightMeta = document.createElement('div');
+    rightMeta.className = 'atelier-banner-meta';
+    const objCount = atelier.schema.equipements.length;
+    rightMeta.innerHTML = `
+      <span class="atelier-banner-pill">${objCount} objet${objCount > 1 ? 's' : ''}</span>
+      <span class="atelier-chevron" aria-hidden="true">▾</span>
+    `;
+
+    banner.appendChild(titleSpan);
+    banner.appendChild(rightMeta);
+
+    const toggleAccordion = () => {
+      atelier._expanded = !atelier._expanded;
+      card.classList.toggle('is-open', atelier._expanded);
+      banner.setAttribute('aria-expanded', String(atelier._expanded));
+    };
+    banner.addEventListener('click', toggleAccordion);
+    banner.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleAccordion();
+      }
+    });
+
+    card.appendChild(banner);
+
+    /* --- CORPS DÉPLIABLE FLUIDE --- */
+    const bodyOuter = document.createElement('div');
+    bodyOuter.className = 'atelier-collapse-outer';
+
+    const bodyInner = document.createElement('div');
+    bodyInner.className = 'atelier-collapse-inner';
+
+    const contentWrap = document.createElement('div');
+    contentWrap.className = 'atelier-content-wrap';
+
     if (editable) {
-      header.innerHTML = `
+      const adminTop = document.createElement('div');
+      adminTop.className = 'row-between wrap gap-sm mb-sm';
+      adminTop.innerHTML = `
         <label class="field inline-field" style="flex:1;min-width:220px;">
           <span>Nom de l'atelier</span>
           <input type="text" class="atelier-name-input" value="${escapeAttr(atelier.nom || '')}" />
         </label>
         <button type="button" class="btn btn-danger btn-sm del-atelier-btn">Supprimer atelier</button>
       `;
-      header.querySelector('.atelier-name-input').addEventListener('input', (e) => {
+      adminTop.querySelector('.atelier-name-input').addEventListener('input', (e) => {
         atelier.nom = e.target.value;
+        titleSpan.textContent = atelier.nom || `Atelier ${aIdx + 1}`;
       });
-      header.querySelector('.del-atelier-btn').addEventListener('click', () => {
+      adminTop.querySelector('.del-atelier-btn').addEventListener('click', () => {
         seance.ateliers.splice(aIdx, 1);
         renderAteliersForCurrentSeance();
       });
-    } else {
-      header.innerHTML = `<h4>${escapeHtml(atelier.nom || `Atelier ${aIdx + 1}`)}</h4>`;
+      contentWrap.appendChild(adminTop);
     }
-    card.appendChild(header);
 
     const grid = document.createElement('div');
     grid.className = 'atelier-grid';
 
     const schemaCol = document.createElement('div');
+    const editorState = {
+      drawMode: false,
+      arrowType: 'straight'
+    };
+
+    const canvasWrap = document.createElement('div');
+    canvasWrap.className = 'pitch-canvas-wrap';
+
+    const legendBox = document.createElement('div');
+    legendBox.className = 'pitch-legend-bar';
+
+    const refreshBadgeCount = () => {
+      const n = atelier.schema.equipements.length;
+      const pill = rightMeta.querySelector('.atelier-banner-pill');
+      if (pill) pill.textContent = `${n} objet${n > 1 ? 's' : ''}`;
+    };
+
+    const redrawPitch = () => {
+      renderPitchSurface(canvasWrap, atelier.schema, editable, {
+        atelier,
+        editorState,
+        onSchemaChange: () => {
+          renderLegendInto(legendBox, atelier.schema);
+          refreshBadgeCount();
+        }
+      });
+      renderLegendInto(legendBox, atelier.schema);
+      refreshBadgeCount();
+    };
+
     if (editable) {
       const toolbar = document.createElement('div');
       toolbar.className = 'pitch-toolbar';
 
-      const halfBtn = document.createElement('button');
-      halfBtn.type = 'button';
-      halfBtn.className = 'btn btn-outline btn-sm';
-      halfBtn.textContent = atelier.schema.demiTerrain ? 'Demi-terrain : ON' : 'Demi-terrain : OFF';
-      halfBtn.addEventListener('click', () => {
-        atelier.schema.demiTerrain = !atelier.schema.demiTerrain;
-        renderAteliersForCurrentSeance();
-      });
-      toolbar.appendChild(halfBtn);
-
-      const arrowBtn = document.createElement('button');
-      arrowBtn.type = 'button';
-      arrowBtn.className = 'btn btn-gold btn-sm';
-      arrowBtn.textContent = '+ Flèche droite';
-      arrowBtn.addEventListener('click', () => {
-        atelier.schema.fleches.push({ x1: 20, y1: 50, x2: 75, y2: 50 });
-        renderPitchSurface(canvasWrap, atelier.schema, true);
-      });
-      toolbar.appendChild(arrowBtn);
-
-      const undoArrowBtn = document.createElement('button');
-      undoArrowBtn.type = 'button';
-      undoArrowBtn.className = 'btn btn-outline btn-sm';
-      undoArrowBtn.textContent = 'Retirer flèche';
-      undoArrowBtn.addEventListener('click', () => {
-        atelier.schema.fleches.pop();
-        renderPitchSurface(canvasWrap, atelier.schema, true);
-      });
-      toolbar.appendChild(undoArrowBtn);
-
+      /* Ajout multiple d'objets */
       const eqSelect = document.createElement('select');
       eqSelect.className = 'btn-sm';
       EQUIPEMENTS.forEach((eq) => {
         const opt = document.createElement('option');
         opt.value = eq;
-        opt.textContent = `+ ${eq}`;
+        opt.textContent = eq;
         eqSelect.appendChild(opt);
-      });
-      eqSelect.addEventListener('change', () => {
-        const label = eqSelect.value;
-        atelier.schema.equipements.push({
-          id: 'EQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type: label,
-          x: 50,
-          y: 50
-        });
-        renderPitchSurface(canvasWrap, atelier.schema, true);
       });
       toolbar.appendChild(eqSelect);
 
-      const clearEqBtn = document.createElement('button');
-      clearEqBtn.type = 'button';
-      clearEqBtn.className = 'btn btn-danger btn-sm';
-      clearEqBtn.textContent = 'Vider objets';
-      clearEqBtn.addEventListener('click', () => {
-        atelier.schema.equipements = [];
-        renderPitchSurface(canvasWrap, atelier.schema, true);
+      const addObjBtn = document.createElement('button');
+      addObjBtn.type = 'button';
+      addObjBtn.className = 'btn btn-primary btn-sm';
+      addObjBtn.textContent = '+ Ajouter objet';
+      addObjBtn.addEventListener('click', () => {
+        const label = eqSelect.value;
+        const offset = (atelier.schema.equipements.length % 6) * 4;
+        atelier.schema.equipements.push({
+          id: 'EQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: label,
+          x: Math.min(88, 35 + offset),
+          y: Math.min(85, 38 + offset)
+        });
+        redrawPitch();
       });
-      toolbar.appendChild(clearEqBtn);
+      toolbar.appendChild(addObjBtn);
+
+      /* Sélecteur de type de flèche + mode tracé souris */
+      const arrowTypeSelect = document.createElement('select');
+      arrowTypeSelect.className = 'btn-sm';
+      ARROW_TYPES.forEach((t) => {
+        const opt = document.createElement('option');
+        opt.value = t.key;
+        opt.textContent = t.label;
+        arrowTypeSelect.appendChild(opt);
+      });
+      arrowTypeSelect.addEventListener('change', () => {
+        editorState.arrowType = arrowTypeSelect.value;
+      });
+      toolbar.appendChild(arrowTypeSelect);
+
+      const drawArrowToggle = document.createElement('button');
+      drawArrowToggle.type = 'button';
+      drawArrowToggle.className = 'btn btn-gold btn-sm';
+      drawArrowToggle.textContent = 'Tracer flèche : OFF';
+      drawArrowToggle.addEventListener('click', () => {
+        editorState.drawMode = !editorState.drawMode;
+        drawArrowToggle.textContent = editorState.drawMode
+          ? 'Tracer flèche : ON (glisser)'
+          : 'Tracer flèche : OFF';
+        drawArrowToggle.classList.toggle('is-drawing', editorState.drawMode);
+        canvasWrap.classList.toggle('draw-arrow-active', editorState.drawMode);
+      });
+      toolbar.appendChild(drawArrowToggle);
+
+      const undoArrowBtn = document.createElement('button');
+      undoArrowBtn.type = 'button';
+      undoArrowBtn.className = 'btn btn-outline btn-sm';
+      undoArrowBtn.textContent = 'Annuler flèche';
+      undoArrowBtn.addEventListener('click', () => {
+        atelier.schema.fleches.pop();
+        redrawPitch();
+      });
+      toolbar.appendChild(undoArrowBtn);
+
+      const clearAllBtn = document.createElement('button');
+      clearAllBtn.type = 'button';
+      clearAllBtn.className = 'btn btn-danger btn-sm';
+      clearAllBtn.textContent = 'Tout vider';
+      clearAllBtn.addEventListener('click', () => {
+        atelier.schema.equipements = [];
+        atelier.schema.fleches = [];
+        redrawPitch();
+      });
+      toolbar.appendChild(clearAllBtn);
 
       schemaCol.appendChild(toolbar);
     }
 
-    const canvasWrap = document.createElement('div');
-    canvasWrap.className = 'pitch-canvas-wrap';
-    renderPitchSurface(canvasWrap, atelier.schema, editable);
+    redrawPitch();
     schemaCol.appendChild(canvasWrap);
+    schemaCol.appendChild(legendBox);
 
-    const zoomBtn = document.createElement('button');
-    zoomBtn.type = 'button';
-    zoomBtn.className = 'btn btn-outline btn-sm mt-sm';
-    zoomBtn.textContent = 'Agrandir le schéma';
-    zoomBtn.addEventListener('click', () => openSchemaModal(atelier));
-    schemaCol.appendChild(zoomBtn);
-
+    /* Zone commentaire conservée à droite */
     const commentCol = document.createElement('div');
     commentCol.innerHTML = `<label class="field"><span>Commentaires de l'atelier</span></label>`;
     if (editable) {
@@ -678,69 +874,124 @@ function renderAteliersForCurrentSeance() {
 
     grid.appendChild(schemaCol);
     grid.appendChild(commentCol);
-    card.appendChild(grid);
+    contentWrap.appendChild(grid);
+    bodyInner.appendChild(contentWrap);
+    bodyOuter.appendChild(bodyInner);
+    card.appendChild(bodyOuter);
     container.appendChild(card);
   });
 }
 
-function renderPitchSurface(container, schema, editable) {
+function renderPitchSurface(container, schema, editable, opts = {}) {
   container.innerHTML = '';
+  const { atelier, editorState, onSchemaChange, hideZoomBtn } = opts;
 
-  const svgLines = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svgLines.setAttribute('viewBox', '0 0 100 75');
-  svgLines.classList.add('pitch-lines');
-
-  let linesMarkup = `<rect x="3" y="3" width="94" height="69" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.7" />`;
-  if (schema.demiTerrain) {
-    linesMarkup += `
-      <line x1="3" y1="37.5" x2="97" y2="37.5" stroke="rgba(255,255,255,0.85)" stroke-width="0.7" />
-      <circle cx="50" cy="37.5" r="9" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.7" />
-      <rect x="25" y="3" width="50" height="14" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.7" />
-      <rect x="25" y="58" width="50" height="14" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.7" />
-    `;
-  }
-  svgLines.innerHTML = linesMarkup;
-  container.appendChild(svgLines);
-
+  /* Calque SVG uniquement pour les flèches (aucun tracé de terrain) */
   const svgArrows = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgArrows.setAttribute('viewBox', '0 0 100 75');
+  svgArrows.setAttribute('preserveAspectRatio', 'none');
   svgArrows.classList.add('pitch-arrows-layer');
 
   const defs = `<defs>
-    <marker id="arrowHeadGold" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
-      <path d="M0,0 L4,2 L0,4 Z" fill="#C5A059" />
+    <marker id="arrowHeadGold" markerWidth="4.5" markerHeight="4.5" refX="3.2" refY="2.25" orient="auto">
+      <path d="M0,0 L4.5,2.25 L0,4.5 Z" fill="#C5A059" />
     </marker>
   </defs>`;
 
-  const arrowsSvg = (schema.fleches || []).map((f) => {
-    const x1 = Number(f.x1 ?? 20);
-    const y1 = Number(f.y1 ?? 50);
-    const x2 = Number(f.x2 ?? 70);
-    const y2 = Number(f.y2 ?? 50);
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#C5A059" stroke-width="1.1" marker-end="url(#arrowHeadGold)" />`;
-  }).join('');
+  const renderArrowsLayer = (previewArrow = null) => {
+    const arrowsMarkup = (schema.fleches || []).map((f) => buildArrowSvgMarkup(f, false)).join('');
+    const previewMarkup = previewArrow ? buildArrowSvgMarkup(previewArrow, true) : '';
+    svgArrows.innerHTML = defs + arrowsMarkup + previewMarkup;
+  };
 
-  svgArrows.innerHTML = defs + arrowsSvg;
+  renderArrowsLayer();
   container.appendChild(svgArrows);
 
-  (schema.equipements || []).forEach((eq) => {
-    const el = document.createElement('div');
-    el.className = 'pitch-item' + (editable ? '' : ' readonly');
-    el.style.left = `${eq.x}%`;
-    el.style.top = `${eq.y}%`;
-    el.textContent = eq.type;
+  /* Tracé de flèches au cliquer-glisser-relâcher */
+  if (editable && editorState) {
+    container.onpointerdown = (e) => {
+      if (!editorState.drawMode) return;
+      if (e.target.closest('.pitch-token') || e.target.closest('.pitch-zoom-btn')) return;
+      e.preventDefault();
+
+      const rect = container.getBoundingClientRect();
+      const toSvgCoords = (clientX, clientY) => ({
+        x: Number(Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100)).toFixed(1)),
+        y: Number(Math.max(2, Math.min(73, ((clientY - rect.top) / rect.height) * 75)).toFixed(1))
+      });
+
+      const start = toSvgCoords(e.clientX, e.clientY);
+      let current = { ...start };
+
+      const onMove = (moveEvt) => {
+        current = toSvgCoords(moveEvt.clientX, moveEvt.clientY);
+        renderArrowsLayer({
+          type: editorState.arrowType,
+          x1: start.x,
+          y1: start.y,
+          x2: current.x,
+          y2: current.y
+        });
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        const dist = Math.hypot(current.x - start.x, current.y - start.y);
+        if (dist >= 3) {
+          schema.fleches.push({
+            type: editorState.arrowType,
+            x1: start.x,
+            y1: start.y,
+            x2: current.x,
+            y2: current.y
+          });
+          if (onSchemaChange) onSchemaChange();
+        }
+        renderArrowsLayer();
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+  }
+
+  /* Signalétique graphique des objets placés */
+  (schema.equipements || []).forEach((eq, idx) => {
+    const token = document.createElement('div');
+    token.className = 'pitch-token' + (editable ? '' : ' readonly');
+    token.style.left = `${eq.x}%`;
+    token.style.top = `${eq.y}%`;
+    token.title = eq.type;
+    token.innerHTML = `<span class="pitch-token-icon">${getEquipementIconSvg(eq.type)}</span>`;
 
     if (editable) {
-      el.addEventListener('pointerdown', (e) => {
+      const delDot = document.createElement('button');
+      delDot.type = 'button';
+      delDot.className = 'pitch-token-del';
+      delDot.title = 'Retirer cet objet';
+      delDot.textContent = '×';
+      delDot.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      delDot.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        schema.equipements.splice(idx, 1);
+        renderPitchSurface(container, schema, editable, opts);
+        if (onSchemaChange) onSchemaChange();
+      });
+      token.appendChild(delDot);
+
+      token.addEventListener('pointerdown', (e) => {
+        if (editorState && editorState.drawMode) return;
         e.preventDefault();
+        e.stopPropagation();
         const rect = container.getBoundingClientRect();
         const onMove = (moveEvt) => {
-          const nx = Math.max(5, Math.min(95, ((moveEvt.clientX - rect.left) / rect.width) * 100));
+          const nx = Math.max(4, Math.min(96, ((moveEvt.clientX - rect.left) / rect.width) * 100));
           const ny = Math.max(5, Math.min(95, ((moveEvt.clientY - rect.top) / rect.height) * 100));
           eq.x = Number(nx.toFixed(1));
           eq.y = Number(ny.toFixed(1));
-          el.style.left = `${eq.x}%`;
-          el.style.top = `${eq.y}%`;
+          token.style.left = `${eq.x}%`;
+          token.style.top = `${eq.y}%`;
         };
         const onUp = () => {
           window.removeEventListener('pointermove', onMove);
@@ -751,18 +1002,41 @@ function renderPitchSurface(container, schema, editable) {
       });
     }
 
-    container.appendChild(el);
+    container.appendChild(token);
   });
+
+  /* Bouton Agrandir intégré directement dans le rectangle vert */
+  if (!hideZoomBtn && atelier) {
+    const zoomBtn = document.createElement('button');
+    zoomBtn.type = 'button';
+    zoomBtn.className = 'pitch-zoom-btn';
+    zoomBtn.title = 'Agrandir le schéma';
+    zoomBtn.innerHTML = '⤢ Agrandir';
+    zoomBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    zoomBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openSchemaModal(atelier);
+    });
+    container.appendChild(zoomBtn);
+  }
 }
 
 function openSchemaModal(atelier) {
   document.getElementById('schemaModalTitle').textContent = atelier.nom || 'Schéma de l\'atelier';
   const body = document.getElementById('schemaModalBody');
   body.innerHTML = '';
+
+  const schema = atelier.schema || { equipements: [], fleches: [] };
   const wrap = document.createElement('div');
   wrap.className = 'pitch-canvas-wrap';
-  renderPitchSurface(wrap, atelier.schema || { demiTerrain: true, equipements: [], fleches: [] }, false);
+  renderPitchSurface(wrap, schema, false, { hideZoomBtn: true });
+
+  const legend = document.createElement('div');
+  legend.className = 'pitch-legend-bar';
+  renderLegendInto(legend, schema);
+
   body.appendChild(wrap);
+  body.appendChild(legend);
   document.getElementById('schemaModal').classList.remove('hidden');
 }
 
