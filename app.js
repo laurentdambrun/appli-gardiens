@@ -530,9 +530,13 @@ function renderSeancesTabs(theme) {
 
 const EQUIPEMENT_DEFS = {
   'Grand but': {
+    tokenScale: 4,
+    legendScale: 2.2,
     svg: '<svg viewBox="0 0 36 22"><path d="M3 20V4h30v16" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/><path d="M6 6h24v13H6z" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="2 2"/></svg>'
   },
   'Petit but': {
+    tokenScale: 2,
+    legendScale: 1.5,
     svg: '<svg viewBox="0 0 28 18"><path d="M3 16V4h22v12" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/><path d="M5 6h18v9H5z" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.5)" stroke-width="1"/></svg>'
   },
   'Plots': {
@@ -548,10 +552,14 @@ const EQUIPEMENT_DEFS = {
     svg: '<svg viewBox="0 0 28 22"><path d="M4 19V7h20v12" fill="none" stroke="#F97316" stroke-width="2.6" stroke-linecap="round"/><line x1="2" y1="19" x2="7" y2="19" stroke="#FFFFFF" stroke-width="2.2"/><line x1="21" y1="19" x2="26" y2="19" stroke="#FFFFFF" stroke-width="2.2"/></svg>'
   },
   'Échelle de rythme': {
-    svg: '<svg viewBox="0 0 36 18"><rect x="2" y="3" width="32" height="12" fill="none" stroke="#FACC15" stroke-width="1.8"/><line x1="10" y1="3" x2="10" y2="15" stroke="#FACC15" stroke-width="1.6"/><line x1="18" y1="3" x2="18" y2="15" stroke="#FACC15" stroke-width="1.6"/><line x1="26" y1="3" x2="26" y2="15" stroke="#FACC15" stroke-width="1.6"/></svg>'
+    tokenScale: 1.45,
+    legendScale: 1.25,
+    svg: '<svg viewBox="0 0 54 18"><rect x="2" y="3" width="50" height="12" fill="none" stroke="#FACC15" stroke-width="1.8"/><line x1="8.25" y1="3" x2="8.25" y2="15" stroke="#FACC15" stroke-width="1.4"/><line x1="14.5" y1="3" x2="14.5" y2="15" stroke="#FACC15" stroke-width="1.4"/><line x1="20.75" y1="3" x2="20.75" y2="15" stroke="#FACC15" stroke-width="1.4"/><line x1="27" y1="3" x2="27" y2="15" stroke="#FACC15" stroke-width="1.4"/><line x1="33.25" y1="3" x2="33.25" y2="15" stroke="#FACC15" stroke-width="1.4"/><line x1="39.5" y1="3" x2="39.5" y2="15" stroke="#FACC15" stroke-width="1.4"/><line x1="45.75" y1="3" x2="45.75" y2="15" stroke="#FACC15" stroke-width="1.4"/></svg>'
   },
   'Piquets': {
-    svg: '<svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="20" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/><ellipse cx="12" cy="20" rx="5" ry="2" fill="#1E293B"/></svg>'
+    tokenScale: 1.5,
+    legendScale: 1.35,
+    svg: '<svg viewBox="0 0 24 30"><line x1="12" y1="2" x2="12" y2="27" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/><ellipse cx="12" cy="27" rx="5" ry="2" fill="#1E293B"/></svg>'
   },
   'Bosses souples': {
     svg: '<svg viewBox="0 0 26 20"><path d="M3 16 Q13 3 23 16 Z" fill="#A855F7" stroke="#FFFFFF" stroke-width="1.3"/></svg>'
@@ -567,6 +575,14 @@ const EQUIPEMENT_DEFS = {
   }
 };
 
+function getEquipementDef(type) {
+  return EQUIPEMENT_DEFS[type] || {
+    tokenScale: 1,
+    legendScale: 1,
+    svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#C5A059" stroke="#FFFFFF" stroke-width="1.5"/></svg>'
+  };
+}
+
 const ARROW_TYPES = [
   { key: 'straight', label: 'Flèche droite' },
   { key: 'dashed', label: 'Pointillés' },
@@ -575,8 +591,7 @@ const ARROW_TYPES = [
 ];
 
 function getEquipementIconSvg(type) {
-  return (EQUIPEMENT_DEFS[type] && EQUIPEMENT_DEFS[type].svg)
-    || '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#C5A059" stroke="#FFFFFF" stroke-width="1.5"/></svg>';
+  return getEquipementDef(type).svg;
 }
 
 function buildArrowSvgMarkup(f, isPreview = false) {
@@ -604,9 +619,9 @@ function buildArrowSvgMarkup(f, isPreview = false) {
     d = `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
   }
 
-  const dash = type === 'dashed' ? ' stroke-dasharray="2.4 1.8"' : '';
-  const opacity = isPreview ? ' opacity="0.75"' : '';
-  return `<path d="${d}" fill="none" stroke="#C5A059" stroke-width="1.25" stroke-linecap="round"${dash}${opacity} marker-end="url(#arrowHeadGold)" />`;
+  const dash = type === 'dashed' ? ' stroke-dasharray="1.8 1.5"' : '';
+  const opacity = isPreview ? ' opacity="0.72"' : '';
+  return `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="0.65" stroke-linecap="round"${dash}${opacity} marker-end="url(#arrowHeadWhite)" />`;
 }
 
 function renderLegendInto(legendEl, schema) {
@@ -624,10 +639,12 @@ function renderLegendInto(legendEl, schema) {
   }
 
   counts.forEach((count, type) => {
+    const def = getEquipementDef(type);
+    const lScale = def.legendScale || 1;
     const item = document.createElement('div');
     item.className = 'legend-chip';
     item.innerHTML = `
-      <span class="legend-icon">${getEquipementIconSvg(type)}</span>
+      <span class="legend-icon" style="transform:scale(${lScale});transform-origin:center;">${def.svg}</span>
       <span class="legend-name">${escapeHtml(type)}</span>
       <span class="legend-count">× ${count}</span>
     `;
@@ -892,9 +909,9 @@ function renderPitchSurface(container, schema, editable, opts = {}) {
   svgArrows.setAttribute('preserveAspectRatio', 'none');
   svgArrows.classList.add('pitch-arrows-layer');
 
-  const defs = `<defs>
-    <marker id="arrowHeadGold" markerWidth="4.5" markerHeight="4.5" refX="3.2" refY="2.25" orient="auto">
-      <path d="M0,0 L4.5,2.25 L0,4.5 Z" fill="#C5A059" />
+const defs = `<defs>
+    <marker id="arrowHeadWhite" markerWidth="4.2" markerHeight="4.2" refX="3.2" refY="2.1" orient="auto">
+      <path d="M0,0 L4.2,2.1 L0,4.2 Z" fill="#FFFFFF" />
     </marker>
   </defs>`;
 
@@ -958,12 +975,14 @@ function renderPitchSurface(container, schema, editable, opts = {}) {
 
   /* Signalétique graphique des objets placés */
   (schema.equipements || []).forEach((eq, idx) => {
+    const def = getEquipementDef(eq.type);
+    const tScale = def.tokenScale || 1;
     const token = document.createElement('div');
     token.className = 'pitch-token' + (editable ? '' : ' readonly');
     token.style.left = `${eq.x}%`;
     token.style.top = `${eq.y}%`;
     token.title = eq.type;
-    token.innerHTML = `<span class="pitch-token-icon">${getEquipementIconSvg(eq.type)}</span>`;
+    token.innerHTML = `<span class="pitch-token-icon" style="transform:scale(${tScale});">${def.svg}</span>`;
 
     if (editable) {
       const delDot = document.createElement('button');
