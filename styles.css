@@ -1430,3 +1430,17 @@ button:disabled,
     transition: none !important;
   }
 }
+.seance-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.seance-meta-bar .inline-field {
+  flex: 1 1 200px;
+}
+
+.seance-meta-bar .inline-field input[type="date"] {
+  max-width: 190px;
+}
