@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbwdDUgf_5tQ135-HPcQiBBrpLUQbMl42G5l_olpalgvp5ztuHTDzS59YaOixkkibzMv/exec';
+ const API_URL = 'https://script.google.com/macros/s/AKfycbwdDUgf_5tQ135-HPcQiBBrpLUQbMl42G5l_olpalgvp5ztuHTDzS59YaOixkkibzMv/exec';
 
 const EQUIPEMENTS = [
   'Grand but',
@@ -61,7 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initServiceWorker();
   initInstallPrompt();
   bindEvents();
-  document.getElementById('evalDateInput').valueAsDate = new Date();
+  const evalDate = document.getElementById('evalDateInput');
+  if (evalDate) evalDate.valueAsDate = new Date();
   applyAppearance(state.apparence);
   renderRenforcementTab();
 });
@@ -294,289 +295,6 @@ function applySessionPayload(user, data) {
   state.themes = Array.isArray(data.themes) ? data.themes : [];
   state.renforcement = Array.isArray(data.renforcement) ? data.renforcement : [];
   state.quota = data.quota || { completedCount: 0, maxQuota: 3, blocked: false };
-  state.messageRepos = data.messageRepos || '';
-
-  if (isAdmin()) {
-    state.comptes = Array.isArray(data.comptes) ? data.comptes : [];
-    state.evaluations = Array.isArray(data.evaluations) ? data.evaluations : [];
-  } else {
-    state.comptes = [];
-    state.evaluations = [];
-  }
-
-  applyAppearance(state.apparence);
-  renderHeaderUser();
-  toggleAdminUi();
-
-  if (state.themes.length > 0 && !state.selectedThemeId) {
-    state.selectedThemeId = state.themes[0].id;
-  }
-  const activeTheme = getCurrentTheme();
-  if (activeTheme && Array.isArray(activeTheme.seances) && activeTheme.seances.length > 0) {
-    if (!activeTheme.seances.some((s) => s.id === state.selectedSeanceId)) {
-      state.selectedSeanceId = activeTheme.seances[0].id;
-    }
-  } else {
-    state.selectedSeanceId = '';
-  }
-
-  renderThemesList();
-  renderThemeDetail();
-  renderRenforcementTab();
-
-  if (isAdmin()) {
-    populateEvalSelectors();
-    renderEvalTable();
-    renderComptesList();
-    populateCharteForm();
-    renderAdminRenfoList();
-  }
-}
-
-function renderHeaderUser() {
-  document.getElementById('headerUserMeta').textContent =
-    `${state.user.identifiant} • ${state.user.role}`;
-
-  const photoEl = document.getElementById('currentUserPhoto');
-  const initEl = document.getElementById('currentUserInitials');
-  if (state.user.photo) {
-    photoEl.src = state.user.photo;
-    photoEl.classList.remove('hidden');
-    initEl.classList.add('hidden');
-  } else {
-    initEl.textContent = (state.user.identifiant || '?').slice(0, 2).toUpperCase();
-    initEl.classList.remove('hidden');
-    photoEl.classList.add('hidden');
-  }
-}
-
-function toggleAdminUi() {
-  const admin = isAdmin();
-  document.querySelectorAll('.admin-only').forEach((el) => {
-    el.classList.toggle('hidden', !admin);
-  });
-  if (!admin && document.getElementById('adminView').classList.contains('active')) {
-    switchMainView('themesView');
-  }
-}
-
-function applyAppearance(app) {
-  const root = document.documentElement;
-  if (app.CouleurTitre) root.style.setProperty('--vichy-blue', app.CouleurTitre);
-  if (app.CouleurAccent) root.style.setProperty('--vichy-teal', app.CouleurAccent);
-  if (app.CouleurTexte) root.style.setProperty('--text-main', app.CouleurTexte);
-  if (app.CouleurFond) root.style.setProperty('--bg-app', app.CouleurFond);
-
-  const showLogo = String(app.AfficherLogo || 'NON').toUpperCase() === 'OUI' && Boolean(app.LogoBase64);
-  ['loginLogoImg', 'headerLogoImg'].forEach((id) => {
-    const img = document.getElementById(id);
-    if (!img) return;
-    if (showLogo) {
-      img.src = app.LogoBase64;
-      img.classList.remove('hidden');
-    } else {
-      img.classList.add('hidden');
-    }
-  });
-}
-
-function switchMainView(viewId) {
-  if (viewId === 'adminView' && !isAdmin()) return;
-  document.querySelectorAll('.tab-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.view === viewId);
-  });
-  document.querySelectorAll('.view').forEach((v) => {
-    v.classList.toggle('active', v.id === viewId);
-  });
-}
-
-function switchAdminSubTab(subId) {
-  if (!isAdmin()) return;
-  document.querySelectorAll('.sub-tab-btn').forEach((b) => {
-    b.classList.toggle('active', b.dataset.subtab === subId);
-  });
-  document.querySelectorAll('.sub-view').forEach((v) => {
-    v.classList.toggle('active', v.id === subId);
-  });
-}
-
-/* =========================
-   THÈMES -> SÉANCES -> ATELIERS
-   ========================= */
-
-function getCurrentTheme() {
-  return state.themes.find((t) => t.id === state.selectedThemeId) || null;
-}
-
-function getCurrentSeance() {
-  const theme = getCurrentTheme();
-  if (!theme || !Array.isArray(theme.seances)) return null;
-  return theme.seances.find((s) => s.id === state.selectedSeanceId) || null;
-}
-
-function renderThemesList() {
-  const container = document.getElementById('themesList');
-  container.innerHTML = '';
-
-  state.themes.forEach((theme) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip' + (theme.id === state.selectedThemeId ? ' active' : '');
-    btn.textContent = theme.titre || theme.id;
-    btn.addEventListener('click', () => {
-      state.selectedThemeId = theme.id;
-      state.selectedSeanceId = (theme.seances && theme.seances[0]) ? theme.seances[0].id : '';
-      renderThemesList();
-      renderThemeDetail();
-    });
-    container.appendChild(btn);
-  });
-}
-
-function renderThemeDetail() {
-  const panel = document.getElementById('themeDetailPanel');
-  const theme = getCurrentTheme();
-  if (!theme) {
-    panel.classList.add('hidden');
-    return;
-  }
-  panel.classList.remove('hidden');
-  document.getElementById('selectedThemeTitle').textContent = theme.titre || theme.id;
-
-  const videosEl = document.getElementById('themeVideosList');
-  videosEl.innerHTML = '';
-  const videos = Array.isArray(theme.videos) ? theme.videos : [];
-  if (videos.length === 0) {
-    videosEl.innerHTML = '<p class="muted">Aucune vidéo associée à ce thème.</p>';
-  } else {
-    videos.forEach((v, idx) => {
-      const card = document.createElement('div');
-      card.className = 'video-card';
-      const url = typeof v === 'string' ? v : (v.url || '');
-      const title = typeof v === 'string' ? `Vidéo ${idx + 1}` : (v.titre || `Vidéo ${idx + 1}`);
-      card.innerHTML = `<strong>${escapeHtml(title)}</strong><div class="mt-sm"><a href="${escapeAttr(url)}" target="_blank" rel="noopener">Ouvrir sur YouTube</a></div>`;
-      if (isAdmin()) {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'btn btn-danger btn-sm mt-sm';
-        del.textContent = 'Retirer';
-        del.addEventListener('click', () => {
-          theme.videos.splice(idx, 1);
-          renderThemeDetail();
-        });
-        card.appendChild(del);
-      }
-      videosEl.appendChild(card);
-    });
-  }
-
-  renderSeancesTabs(theme);
-  renderAteliersForCurrentSeance();
-}
-
-function renderSeancesTabs(theme) {
-  const tabsEl = document.getElementById('seancesTabs');
-  tabsEl.innerHTML = '';
-  const seances = Array.isArray(theme.seances) ? theme.seances : [];
-
-  if (seances.length > 0 && !seances.some((s) => s.id === state.selectedSeanceId)) {
-    state.selectedSeanceId = seances[0].id;
-  }
-
-  seances.forEach((seance) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip' + (seance.id === state.selectedSeanceId ? ' active' : '');
-    btn.textContent = seance.titre || seance.id;
-    btn.addEventListener('click', () => {
-      state.selectedSeanceId = seance.id;
-      renderSeancesTabs(theme);
-      renderAteliersForCurrentSeance();
-    });
-    tabsEl.appendChild(btn);
-  });
-
-  const editorBar = document.getElementById('seanceEditorBar');
-  const currentSeance = getCurrentSeance();
-  if (isAdmin() && currentSeance) {
-    editorBar.classList.remove('hidden');
-    document.getElementById('seanceTitleInput').value = currentSeance.titre || '';
-  } else {
-    editorBar.classList.add('hidden');
-  }
-}
-
-function renderAteliersForCurrentSeance() {
-  const container = document.getElementById('ateliersContainer');
-  container.innerHTML = '';
-  const seance = getCurrentSeance();
-  if (!seance) {
-    container.innerHTML = '<div class="card"><p class="muted">Sélectionne ou crée une séance.</p></div>';
-    return;
-  }
-
-  seance.ateliers = Array.isArray(seance.ateliers) ? seance.ateliers : [];
-  if (seance.ateliers.length === 0) {
-    container.innerHTML = '<div class="card"><p class="muted">Aucun atelier dans cette séance.</p></div>';
-    return;
-  }
-
-  const editable = isAdmin();
-
-  seance.ateliers.forEach((atelier, aIdx) => {
-    atelier.schema = atelier.schema || { demiTerrain: true, equipements: [], fleches: [] };
-    atelier.schema.equipements = Array.isArray(atelier.schema.equipements) ? atelier.schema.equipements : [];
-    atelier.schema.fleches = Array.isArray(atelier.schema.fleches) ? atelier.schema.fleches : [];
-
-    const card = document.createElement('div');
-    card.className = 'atelier-card';
-
-    const header = document.createElement('div');
-    header.className = 'row-between wrap gap-sm';
-    if (editable) {
-      header.innerHTML = `
-        <label class="field inline-field" style="flex:1;min-width:220px;">
-          <span>Nom de l'atelier</span>
-          <input type="text" class="atelier-name-input" value="${escapeAttr(atelier.nom || '')}" />
-        </label>
-        <button type="button" class="btn btn-danger btn-sm del-atelier-btn">Supprimer atelier</button>
-      `;
-      header.querySelector('.atelier-name-input').addEventListener('input', (e) => {
-        atelier.nom = e.target.value;
-      });
-      header.querySelector('.del-atelier-btn').addEventListener('click', () => {
-        seance.ateliers.splice(aIdx, 1);
-        renderAteliersForCurrentSeance();
-      });
-    } else {
-      header.innerHTML = `<h4>${escapeHtml(atelier.nom || `Atelier ${aIdx + 1}`)}</h4>`;
-    }
-    card.appendChild(header);
-
-    const grid = document.createElement('div');
-    grid.className = 'atelier-grid';
-
-    const schemaCol = document.createElement('div');
-    if (editable) {
-      const toolbar = document.createElement('div');
-      toolbar.className = 'pitch-toolbar';
-
-      const halfBtn = document.createElement('button');
-      halfBtn.type = 'button';
-      halfBtn.className = 'btn btn-outline btn-sm';
-      halfBtn.textContent = atelier.schema.demiTerrain ? 'Demi-terrain : ON' : 'Demi-terrain : OFF';
-      halfBtn.addEventListener('click', () => {
-        atelier.schema.demiTerrain = !atelier.schema.demiTerrain;
-        renderAteliersForCurrentSeance();
-      });
-      toolbar.appendChild(halfBtn);
-
-      const arrowBtn = document.createElement('button');
-      arrowBtn.type = 'button';
-      arrowBtn.className = 'btn btn-gold btn-sm';
-      arrowBtn.textContent = '+ Flèche droite';
-      arrowBtn.addEventListener('click', () => {
-        atelier.schema.fleches.push({ x1: 20, y1: 50, x2: 75,letedCount: 0, maxQuota: 3, blocked: false };
   state.messageRepos = data.messageRepos || '';
 
   if (isAdmin()) {
@@ -1171,110 +889,134 @@ function renderRenforcementTab() {
 }
 
 function renderActiveFocusScreen() {
-function renderActiveFocusScreen() {
-  const exos = getExercisesForCurrentFormat();
-  const total = Math.max(1, exos.length);
-  const idx = state.currentExerciseIndex % total;
-  const current = exos[idx] || { titre: 'EXERCICE', schemaMouvement: '' };
-  const nextExo = exos[(idx + 1) % total] || current;
+  try {
+    const exos = getExercisesForCurrentFormat();
+    const total = Math.max(1, exos.length);
+    const idx = ((state.currentExerciseIndex % total) + total) % total;
+    const current = exos[idx] || { titre: 'EXERCICE', schemaMouvement: '' };
+    const nextExo = exos[(idx + 1) % total] || current;
 
-  const prevState = state._lastClockSnapshot || null;
-  const phaseChanged = !prevState || prevState.phase !== state.timerPhase;
-  const seqChanged = !prevState || prevState.idx !== idx;
-  const secondChanged = !prevState || prevState.sec !== state.timerSeconds;
+    const prevState = state._lastClockSnapshot || null;
+    const phaseChanged = !prevState || prevState.phase !== state.timerPhase;
+    const seqChanged = !prevState || prevState.idx !== idx;
+    const secondChanged = !prevState || prevState.sec !== state.timerSeconds;
 
-  state._lastClockSnapshot = {
-    phase: state.timerPhase,
-    idx,
-    sec: state.timerSeconds
-  };
+    state._lastClockSnapshot = {
+      phase: state.timerPhase,
+      idx,
+      sec: state.timerSeconds
+    };
 
-  document.getElementById('activeSessionTitle').textContent = `Séance Plio - ${state.renfoFormat} min`;
-  document.getElementById('activeSequenceLabel').textContent = `Séquence ${idx + 1}/${total}`;
+    const titleEl = document.getElementById('activeSessionTitle');
+    if (titleEl) titleEl.textContent = `Séance Plio - ${state.renfoFormat} min`;
 
-  const barEl = document.getElementById('activeProgressBar');
-  barEl.innerHTML = '';
-  for (let i = 0; i < total; i++) {
-    const seg = document.createElement('div');
-    seg.className = 'seq-seg' + (i < idx ? ' done' : i === idx ? ' current' : '');
-    barEl.appendChild(seg);
-  }
+    const seqLabelEl = document.getElementById('activeSequenceLabel');
+    if (seqLabelEl) seqLabelEl.textContent = `Séquence ${idx + 1}/${total}`;
 
-  const isEffort = state.timerPhase === 'EFFORT';
-  const duration = isEffort ? 45 : 30;
-  const ratio = Math.max(0, Math.min(1, state.timerSeconds / duration));
-
-  const phaseEl = document.getElementById('activePhaseBanner');
-  phaseEl.textContent = isEffort ? 'EFFORT' : 'RÉCUPÉRATION';
-  phaseEl.classList.toggle('is-recup', !isEffort);
-
-  // Mise à jour de l'arc SVG et du curseur
-  const circumference = 2 * Math.PI * 78; // ~490.09
-  const progressCircle = document.getElementById('clockProgressCircle');
-  const knobGroup = document.getElementById('clockKnobGroup');
-  const knobDot = document.getElementById('clockKnobDot');
-
-  if (progressCircle) {
-    progressCircle.setAttribute('stroke', isEffort ? 'url(#clockGradEffort)' : 'url(#clockGradRecup)');
-    progressCircle.style.strokeDasharray = String(circumference);
-    progressCircle.style.strokeDashoffset = String(circumference * (1 - ratio));
-  }
-
-  if (knobGroup && knobDot) {
-    const angle = 360 * ratio;
-    knobGroup.setAttribute('transform', `rotate(${angle} 100 100)`);
-    knobDot.setAttribute('fill', isEffort ? '#003B5C' : '#C5A059');
-  }
-
-  const clockWrap = document.getElementById('activeClockWrap');
-  if (clockWrap) {
-    clockWrap.classList.toggle('is-effort', isEffort);
-    clockWrap.classList.toggle('is-recup', !isEffort);
-    clockWrap.classList.toggle('is-paused', !state.timerRunning);
-    clockWrap.classList.toggle('is-urgent', state.timerRunning && state.timerSeconds <= 5);
-
-    if (phaseChanged || seqChanged) {
-      clockWrap.classList.remove('phase-pulse');
-      void clockWrap.offsetWidth;
-      clockWrap.classList.add('phase-pulse');
-    }
-  }
-
-  const numEl = document.getElementById('activeCountdownNumber');
-  numEl.textContent = String(state.timerSeconds);
-  if (secondChanged) {
-    numEl.classList.remove('tick-pop');
-    void numEl.offsetWidth;
-    numEl.classList.add('tick-pop');
-  }
-
-  document.getElementById('clockSubLabel').textContent = isEffort ? 'EFFORT' : 'RÉCUP';
-
-  const nameEl = document.getElementById('activeExerciseName');
-  const schemaCard = document.querySelector('.schema-card-focus');
-  nameEl.textContent = isEffort
-    ? String(current.titre || '').toUpperCase()
-    : 'RÉCUPÉRATION ACTIVE';
-
-  document.getElementById('activeNextUpBox').textContent = isEffort
-    ? 'À suivre : Récupération (30s)'
-    : `À suivre : ${nextExo.titre} (45s)`;
-
-  document.getElementById('activeDiagramContainer').innerHTML =
-    current.schemaMouvement || `<span class="muted">${escapeHtml(current.titre || '')}</span>`;
-
-  if (seqChanged || phaseChanged) {
-    [nameEl, schemaCard].forEach((el) => {
-      if (!el) return;
-      el.classList.remove('slide-swap');
-      void el.offsetWidth;
-      el.classList.add('slide-swap');
-    });
-  }
-
-  document.getElementById('togglePauseActiveBtn').textContent = state.timerRunning ? 'Pause' : 'Reprendre';
+    const barEl = document.getElementById('activeProgressBar');
+    if (barEl) {
+      barEl.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'seq-seg' + (i < idx ? ' done' : i === idx ? ' current' : '');
+        barEl.appendChild(seg);
       }
-  
+    }
+
+    const isEffort = state.timerPhase === 'EFFORT';
+    const duration = isEffort ? 45 : 30;
+    const ratio = Math.max(0, Math.min(1, Number(state.timerSeconds || 0) / duration));
+
+    const phaseEl = document.getElementById('activePhaseBanner');
+    if (phaseEl) {
+      phaseEl.textContent = isEffort ? 'EFFORT' : 'RÉCUPÉRATION';
+      phaseEl.classList.toggle('is-recup', !isEffort);
+    }
+
+    const circumference = 2 * Math.PI * 78;
+    const progressCircle = document.getElementById('clockProgressCircle');
+    const knobGroup = document.getElementById('clockKnobGroup');
+    const knobDot = document.getElementById('clockKnobDot');
+
+    if (progressCircle) {
+      progressCircle.setAttribute('stroke', isEffort ? 'url(#clockGradEffort)' : 'url(#clockGradRecup)');
+      progressCircle.style.strokeDasharray = String(circumference);
+      progressCircle.style.strokeDashoffset = String(circumference * (1 - ratio));
+    }
+
+    if (knobGroup) {
+      const angle = 360 * ratio;
+      knobGroup.setAttribute('transform', `rotate(${angle} 100 100)`);
+    }
+    if (knobDot) {
+      knobDot.setAttribute('fill', isEffort ? '#003B5C' : '#C5A059');
+    }
+
+    const clockWrap = document.getElementById('activeClockWrap');
+    if (clockWrap) {
+      clockWrap.classList.toggle('is-effort', isEffort);
+      clockWrap.classList.toggle('is-recup', !isEffort);
+      clockWrap.classList.toggle('is-paused', !state.timerRunning);
+      clockWrap.classList.toggle('is-urgent', Boolean(state.timerRunning && state.timerSeconds <= 5));
+
+      if (phaseChanged || seqChanged) {
+        clockWrap.classList.remove('phase-pulse');
+        void clockWrap.offsetWidth;
+        clockWrap.classList.add('phase-pulse');
+      }
+    }
+
+    const numEl = document.getElementById('activeCountdownNumber');
+    if (numEl) {
+      numEl.textContent = String(state.timerSeconds);
+      if (secondChanged) {
+        numEl.classList.remove('tick-pop');
+        void numEl.offsetWidth;
+        numEl.classList.add('tick-pop');
+      }
+    }
+
+    const subLabelEl = document.getElementById('clockSubLabel');
+    if (subLabelEl) subLabelEl.textContent = isEffort ? 'EFFORT' : 'RÉCUP';
+
+    const nameEl = document.getElementById('activeExerciseName');
+    if (nameEl) {
+      nameEl.textContent = isEffort
+        ? String(current.titre || '').toUpperCase()
+        : 'RÉCUPÉRATION ACTIVE';
+    }
+
+    const nextUpEl = document.getElementById('activeNextUpBox');
+    if (nextUpEl) {
+      nextUpEl.textContent = isEffort
+        ? 'À suivre : Récupération (30s)'
+        : `À suivre : ${nextExo.titre} (45s)`;
+    }
+
+    const diagEl = document.getElementById('activeDiagramContainer');
+    if (diagEl) {
+      diagEl.innerHTML =
+        current.schemaMouvement || `<span class="muted">${escapeHtml(current.titre || '')}</span>`;
+    }
+
+    const schemaCard = document.querySelector('.schema-card-focus');
+    if (seqChanged || phaseChanged) {
+      [nameEl, schemaCard].forEach((el) => {
+        if (!el) return;
+        el.classList.remove('slide-swap');
+        void el.offsetWidth;
+        el.classList.add('slide-swap');
+      });
+    }
+
+    const pauseBtn = document.getElementById('togglePauseActiveBtn');
+    if (pauseBtn) {
+      pauseBtn.textContent = state.timerRunning ? 'Pause' : 'Reprendre';
+    }
+  } catch (err) {
+    console.error('Erreur affichage séance :', err);
+  }
+}
 
 async function startRenfoTimer() {
   if (Number(state.quota.completedCount || 0) >= Number(state.quota.maxQuota || 3)) {
@@ -1287,12 +1029,13 @@ async function startRenfoTimer() {
     callApi('logRenfo', { formatMin: state.renfoFormat, statut: 'LANCEE' }).catch(() => {});
   }
 
-  document.getElementById('renfoSetupView').classList.add('hidden');
-  document.getElementById('renfoActiveView').classList.remove('hidden');
+  const setupEl = document.getElementById('renfoSetupView');
+  const activeEl = document.getElementById('renfoActiveView');
+  if (setupEl) setupEl.classList.add('hidden');
+  if (activeEl) activeEl.classList.remove('hidden');
 
-  if (state.timerRunning) {
-    renderActiveFocusScreen();
-    return;
+  if (!state.timerSeconds || state.timerSeconds <= 0) {
+    state.timerSeconds = state.timerPhase === 'EFFORT' ? 45 : 30;
   }
 
   state.timerRunning = true;
@@ -1300,7 +1043,9 @@ async function startRenfoTimer() {
 
   clearInterval(state.timerInterval);
   state.timerInterval = setInterval(() => {
-    state.timerSeconds--;
+    if (!state.timerRunning) return;
+
+    state.timerSeconds = Number(state.timerSeconds) - 1;
     if (state.timerSeconds <= 0) {
       if (state.timerPhase === 'EFFORT') {
         state.timerPhase = 'RECUP';
@@ -1308,7 +1053,7 @@ async function startRenfoTimer() {
       } else {
         state.timerPhase = 'EFFORT';
         state.timerSeconds = 45;
-        state.currentExerciseIndex++;
+        state.currentExerciseIndex = Number(state.currentExerciseIndex || 0) + 1;
       }
     }
     renderActiveFocusScreen();
@@ -1328,6 +1073,7 @@ function stopTimer() {
   state.timerPhase = 'EFFORT';
   state.timerSeconds = 45;
   state.currentExerciseIndex = 0;
+  state._lastClockSnapshot = null;
 }
 
 async function finishRenfoSession() {
