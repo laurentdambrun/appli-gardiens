@@ -892,3 +892,164 @@ button:disabled,
     transition: none !important;
   }
 }
+/* =========================
+   HORLOGE SÉANCE PLIO ANIMÉE
+   ========================= */
+
+.clock-dial-wrap {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 56%, rgba(0, 156, 166, 0.08) 100%);
+  box-shadow:
+    0 12px 28px rgba(0, 59, 92, 0.12),
+    inset 0 0 0 1px rgba(0, 59, 92, 0.06);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.clock-dial-wrap.is-effort {
+  box-shadow:
+    0 12px 28px rgba(0, 156, 166, 0.18),
+    inset 0 0 0 1px rgba(0, 156, 166, 0.12);
+}
+
+.clock-dial-wrap.is-recup {
+  box-shadow:
+    0 12px 28px rgba(197, 160, 89, 0.24),
+    inset 0 0 0 1px rgba(197, 160, 89, 0.18);
+}
+
+.clock-dial-wrap.is-paused {
+  opacity: 0.78;
+}
+
+/* Halo doux qui s'élargit à chaque changement de phase / séquence */
+.clock-dial-wrap.phase-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid var(--vichy-teal);
+  animation: phaseRipple 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+.clock-dial-wrap.is-recup.phase-pulse::after {
+  border-color: var(--vichy-gold);
+}
+
+@keyframes phaseRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+.clock-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.clock-progress {
+  transition: stroke-dashoffset 0.92s linear, stroke 0.35s ease;
+}
+
+.clock-knob-group {
+  transition: transform 0.92s linear;
+}
+
+.clock-center-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.countdown-number {
+  font-size: 3.1rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--vichy-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-dial-wrap.is-recup .countdown-number {
+  color: #9A742B;
+}
+
+.countdown-number.tick-pop {
+  animation: tickPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tickPop {
+  0% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.clock-sub-label {
+  margin-top: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+/* Animation d'entrée de la carte schéma & du titre lors d'un nouvel enchaînement */
+.schema-card-focus.slide-swap,
+.active-exercise-name.slide-swap {
+  animation: sequenceSwapIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sequenceSwapIn {
+  0% {
+    opacity: 0.25;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Dernières 5 secondes : légère alerte visuelle rythmée */
+.clock-dial-wrap.is-urgent .countdown-number {
+  color: #C2410C;
+  animation: urgentPulse 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes urgentPulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-dial-wrap,
+  .clock-progress,
+  #clockKnobGroup,
+  .countdown-number,
+  .schema-card-focus,
+  .active-exercise-name,
+  .clock-dial-wrap.phase-pulse::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
