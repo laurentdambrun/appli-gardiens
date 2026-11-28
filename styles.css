@@ -312,12 +312,24 @@ h2, h3, h4 {
 }
 
 .video-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.video-thumb-link {
+  flex: 0 0 120px;
+  border-radius: 8px;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.75rem;
-  background: #F8FAFC;
 }
 
+.video-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #0F172A;
+}
 /* ATELIER & SCHÉMA TERRAIN VERT */
 .atelier-card {
   border: 1px solid var(--border);
