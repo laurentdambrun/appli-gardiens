@@ -769,3 +769,126 @@ h2, h3, h4 {
   padding: 0.7rem 2.2rem;
   font-size: 1rem;
 }
+/* =========================
+   ANIMATIONS & EFFETS BOUTONS
+   ========================= */
+
+button,
+.btn,
+.chip,
+.tab-btn,
+.sub-tab-btn,
+.format-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Léger reflet lumineux qui traverse le bouton au survol */
+button::after,
+.btn::after,
+.chip::after,
+.format-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.45s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  .btn:hover:not(:disabled),
+  .chip:hover:not(:disabled),
+  .format-btn:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow: 0 6px 14px rgba(0, 59, 92, 0.16);
+  }
+
+  button:hover:not(:disabled)::after,
+  .btn:hover:not(:disabled)::after,
+  .chip:hover:not(:disabled)::after,
+  .format-btn:hover:not(:disabled)::after {
+    left: 130%;
+  }
+}
+
+/* Effet d'enfoncement net au clic / appui tactile */
+button:active:not(:disabled),
+.btn:active:not(:disabled),
+.chip:active:not(:disabled),
+.tab-btn:active:not(:disabled),
+.sub-tab-btn:active:not(:disabled),
+.format-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 2px 6px rgba(0, 59, 92, 0.14);
+}
+
+/* Mise en valeur de l'état actif sur les onglets, chips et formats */
+.chip.active,
+.format-btn.active,
+.tab-btn.active,
+.sub-tab-btn.active {
+  box-shadow: 0 4px 12px rgba(0, 156, 166, 0.25);
+}
+
+/* Pulsation douce sur le bouton principal de lancement de séance */
+#startRenfoBtn:not(:disabled) {
+  animation: pulseStartBtn 2.4s ease-in-out infinite;
+}
+
+#startRenfoBtn:hover:not(:disabled),
+#startRenfoBtn:active:not(:disabled) {
+  animation: none;
+}
+
+@keyframes pulseStartBtn {
+  0%, 100% {
+    box-shadow: 0 4px 14px rgba(0, 59, 92, 0.22);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(0, 156, 166, 0.42);
+  }
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .btn,
+  .chip,
+  .tab-btn,
+  .sub-tab-btn,
+  .format-btn,
+  button::after,
+  .btn::after,
+  .chip::after,
+  .format-btn::after,
+  #startRenfoBtn:not(:disabled) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
