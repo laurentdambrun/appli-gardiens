@@ -116,44 +116,80 @@
         </div>
       </section>
 
-      <!-- VUE 2 : RENFORCEMENT / PLIOMÉTRIE -->
+      <      <!-- VUE 2 : RENFORCEMENT / PLIOMÉTRIE -->
       <section id="renfoView" class="view">
-        <div id="quotaBanner" class="quota-card"></div>
+        <!-- ÉCRAN DE PRÉPARATION (AVANT DÉMARRAGE) -->
+        <div id="renfoSetupView">
+          <div id="quotaBanner" class="quota-card"></div>
 
-        <div class="grid-2 mt-md">
-          <div class="card">
-            <h3>Format de la séance</h3>
-            <div class="format-buttons mt-sm">
-              <button class="btn btn-outline format-btn active" data-format="10" type="button">10 min</button>
-              <button class="btn btn-outline format-btn" data-format="15" type="button">15 min</button>
-              <button class="btn btn-outline format-btn" data-format="20" type="button">20 min</button>
+          <div class="grid-2 mt-md">
+            <div class="card">
+              <h3>Format de la séance</h3>
+              <div class="format-buttons mt-sm">
+                <button class="btn btn-outline format-btn active" data-format="10" type="button">10 min</button>
+                <button class="btn btn-outline format-btn" data-format="15" type="button">15 min</button>
+                <button class="btn btn-outline format-btn" data-format="20" type="button">20 min</button>
+              </div>
+
+              <div class="timer-box mt-md">
+                <div class="timer-phase">Rythme : 45s Effort / 30s Récupération</div>
+                <div id="setupExerciseCount" class="muted mt-sm"></div>
+                <div class="row gap-sm justify-center mt-md">
+                  <button id="startRenfoBtn" class="btn btn-primary" type="button">Démarrer la séance</button>
+                </div>
+              </div>
             </div>
 
-            <div class="timer-box mt-md">
-              <div id="timerPhaseLabel" class="timer-phase">Prêt — Effort 45s / Récup 30s</div>
-              <div id="timerClock" class="timer-clock">00:45</div>
-              <div id="timerStepInfo" class="muted">Exercice 1</div>
-              <div class="row gap-sm justify-center mt-sm">
-                <button id="startRenfoBtn" class="btn btn-primary" type="button">Démarrer / Reprendre</button>
-                <button id="pauseRenfoBtn" class="btn btn-outline" type="button">Pause</button>
-                <button id="finishRenfoBtn" class="btn btn-gold" type="button">Terminer séance</button>
+            <div class="card">
+              <h3>Aperçu du 1er mouvement</h3>
+              <div id="previewMoveTitle" class="move-title mt-sm"></div>
+              <div id="previewMoveDiagram" class="move-diagram mt-sm"></div>
+              <p id="previewMoveConsigne" class="mt-sm muted"></p>
+            </div>
+          </div>
+
+          <div class="card mt-md">
+            <h4>Programme des exercices (45s effort / 30s récupération)</h4>
+            <div id="renfoExercisesList" class="exercise-list mt-sm"></div>
+          </div>
+        </div>
+
+        <!-- ÉCRAN FOCUS SÉQUENCE EN COURS (APRÈS CLIC SUR DÉMARRER) -->
+        <div id="renfoActiveView" class="active-session-screen hidden">
+          <div class="active-session-header">
+            <div id="activeSessionTitle" class="active-session-title">Séance Standard - 15 min</div>
+            <div id="activeSequenceLabel" class="active-sequence-sub">Séquence 1/12</div>
+            <div id="activeProgressBar" class="sequence-progress-bar"></div>
+          </div>
+
+          <div id="activePhaseBanner" class="active-phase-label">EFFORT</div>
+
+          <div class="active-session-grid">
+            <div class="active-left-col">
+              <div id="activeRing" class="countdown-ring">
+                <div class="countdown-ring-inner">
+                  <span id="activeCountdownNumber" class="countdown-number">45</span>
+                </div>
+              </div>
+              <div id="activeExerciseName" class="active-exercise-name">SQUAT JUMP</div>
+              <div id="activeNextUpBox" class="next-up-box">À suivre : Récupération (30s)</div>
+            </div>
+
+            <div class="active-right-col">
+              <div class="schema-card-focus">
+                <div class="schema-card-title">Schéma du mouvement</div>
+                <div id="activeDiagramContainer" class="active-diagram-box"></div>
               </div>
             </div>
           </div>
 
-          <div class="card">
-            <h3>Mouvement en cours</h3>
-            <div id="currentMoveTitle" class="move-title mt-sm">Sélectionne un format</div>
-            <div id="currentMoveDiagram" class="move-diagram mt-sm"></div>
-            <p id="currentMoveConsigne" class="mt-sm muted"></p>
+          <div class="active-bottom-controls">
+            <button id="togglePauseActiveBtn" class="btn btn-primary btn-pill" type="button">Pause</button>
+            <button id="quitActiveSessionBtn" class="btn btn-outline btn-sm" type="button">Quitter / Terminer</button>
           </div>
         </div>
-
-        <div class="card mt-md">
-          <h4>Programme des exercices (45s effort / 30s récupération)</h4>
-          <div id="renfoExercisesList" class="exercise-list mt-sm"></div>
-        </div>
       </section>
+
 
       <!-- VUE 3 : ADMINISTRATION (ADMIN & SUPER_ADMIN UNIQUEMENT) -->
       <section id="adminView" class="view admin-only hidden">
