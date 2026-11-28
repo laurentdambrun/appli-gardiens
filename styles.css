@@ -305,7 +305,7 @@ h2, h3, h4 {
 }
 
 /* =========================
-   CARTES VIDÉO COMPACTES + OVERLAY
+   CARTES VIDÉO COMPACTES + OVERLAY (THÈME SOMBRE VICHY)
    ========================= */
 
 .video-grid {
@@ -315,20 +315,22 @@ h2, h3, h4 {
 }
 
 .video-card {
-  border: 1px solid var(--border);
+  border: 1px solid rgba(0, 156, 166, 0.28);
   border-radius: 10px;
   padding: 0.5rem;
-  background: #F8FAFC;
+  background: linear-gradient(160deg, #003B5C 0%, #002338 100%);
+  color: #F8FAFC;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
+  box-shadow: 0 4px 12px rgba(0, 35, 56, 0.18);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .video-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 59, 92, 0.1);
-  border-color: rgba(0, 156, 166, 0.45);
+  box-shadow: 0 8px 18px rgba(0, 35, 56, 0.28);
+  border-color: var(--vichy-gold);
 }
 
 .video-thumb-link {
@@ -338,8 +340,8 @@ h2, h3, h4 {
   aspect-ratio: 16 / 9;
   border-radius: 7px;
   overflow: hidden;
-  background: #0F172A;
-  border: 1px solid rgba(0, 59, 92, 0.1);
+  background: #071926;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .video-thumb {
@@ -350,17 +352,17 @@ h2, h3, h4 {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
 }
 
-/* Voile subtil + pastille Play centrée */
+/* Voile sombre + pastille Play centrée */
 .video-thumb-link::before {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(0, 59, 92, 0.05) 0%,
-    rgba(0, 59, 92, 0.48) 100%
+    rgba(0, 27, 45, 0.1) 0%,
+    rgba(0, 27, 45, 0.58) 100%
   );
-  opacity: 0.72;
+  opacity: 0.78;
   transition: opacity 0.25s ease;
   z-index: 1;
 }
@@ -380,7 +382,7 @@ h2, h3, h4 {
   font-size: 0.75rem;
   color: #102A43;
   background: var(--vichy-gold);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
   z-index: 2;
 }
@@ -407,21 +409,15 @@ h2, h3, h4 {
   display: block;
   font-size: 0.8rem;
   line-height: 1.25;
-  color: var(--vichy-blue);
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.video-link-text {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--vichy-teal);
-  text-decoration: none;
-}
-
-.video-link-text:hover {
-  text-decoration: underline;
+.video-card .btn-danger {
+  align-self: flex-start;
+  margin-top: 0.1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
