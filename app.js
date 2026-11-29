@@ -302,6 +302,11 @@ async function refreshAppData() {
 }
 
 function applySessionPayload(user, data) {
+const loginTitleEl = document.getElementById('loginTitle');
+const headerTitleEl = document.getElementById('headerAppTitle');
+if (loginTitleEl && headerTitleEl) {
+  headerTitleEl.textContent = (loginTitleEl.textContent || 'Spécifique Gardienne').trim();
+}
   state.user = user;
   state.apparence = { ...state.apparence, ...(data.apparence || {}) };
   state.themes = Array.isArray(data.themes) ? data.themes : [];
