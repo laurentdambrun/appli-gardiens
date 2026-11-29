@@ -108,8 +108,29 @@ async function callApi(action, extra = {}) {
   return data;
 }
 
+function setLoginLoading(isLoading, label = 'Connexion et chargement des séances...') {
+  const orbit = document.getElementById('loginLogoOrbit');
+  const submitBtn = document.getElementById('loginSubmitBtn');
+  const btnLabel = submitBtn ? submitBtn.querySelector('.sg-btn-label') : null;
+  const spinner = submitBtn ? submitBtn.querySelector('.sg-btn-spinner') : null;
+  const loadingBar = document.getElementById('loginLoadingBar');
+  const loadingText = document.getElementById('loginLoadingText');
+  const inputs = document.querySelectorAll('#loginForm input');
+
+  if (orbit) orbit.classList.toggle('is-loading', isLoading);
+  if (submitBtn) submitBtn.disabled = isLoading;
+  if (btnLabel) btnLabel.textContent = isLoading ? 'Chargement...' : 'Entrer sur le terrain';
+  if (spinner) spinner.classList.toggle('hidden', !isLoading);
+  if (loadingBar) loadingBar.classList.toggle('hidden', !isLoading);
+  if (loadingText) loadingText.textContent = label;
+  inputs.forEach((inp) => {
+    inp.disabled = isLoading;
+  });
+}
+
 function handleRevokedSession(reason) {
   stopTimer();
+  setLoginLoading(false);
   state.user = null;
   state.identifiant = '';
   state.motDePasse = '';
@@ -244,20 +265,25 @@ async function onLoginSubmit(e) {
   const motDePasse = document.getElementById('loginMotDePasse').value;
   const errEl = document.getElementById('loginError');
   errEl.classList.add('hidden');
+  setLoginLoading(true, 'Vérification du compte...');
 
   try {
     state.identifiant = identifiant;
     state.motDePasse = motDePasse;
     const res = await callApi('login');
     if (!res.ok) {
+      setLoginLoading(false);
       errEl.textContent = res.error || 'Connexion refusée.';
       errEl.classList.remove('hidden');
       return;
     }
+    setLoginLoading(true, 'Préparation des thèmes et séances...');
     applySessionPayload(res.user, res.data);
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
+    setLoginLoading(false);
   } catch (err) {
+    setLoginLoading(false);
     errEl.textContent = 'Erreur réseau ou serveur.';
     errEl.classList.remove('hidden');
   }
@@ -351,6 +377,9 @@ function applyAppearance(app) {
   if (app.CouleurFond) root.style.setProperty('--bg-app', app.CouleurFond);
 
   const showLogo = String(app.AfficherLogo || 'NON').toUpperCase() === 'OUI' && Boolean(app.LogoBase64);
+ // Masquer le badge par défaut si le logo personnalisé est affiché
+  document.getElementById('loginDefaultBadge')?.classList.toggle('hidden', showLogo);
+  
   ['loginLogoImg', 'headerLogoImg'].forEach((id) => {
     const img = document.getElementById(id);
     if (!img) return;
