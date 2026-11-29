@@ -14,29 +14,46 @@
 <body>
   <div id="toast" class="toast hidden" role="alert"></div>
 
-  <!-- ÉCRAN DE CONNEXION -->
-  <section id="loginView" class="login-screen">
-    <div class="login-card">
-      <div class="login-brand">
-        <img id="loginLogoImg" class="brand-logo hidden" alt="Logo" />
-        <h1 id="loginTitle">Coaching Sportif</h1>
-        <p id="loginSubtitle" class="muted">Accès sécurisé par compte attribué</p>
+ <section id="loginView" class="login-screen sg-login-screen">
+  <div class="sg-login-glow sg-glow-1" aria-hidden="true"></div>
+  <div class="sg-login-glow sg-glow-2" aria-hidden="true"></div>
+
+  <div class="login-card sg-login-card">
+    <div class="login-brand sg-login-brand">
+      <div class="sg-logo-orbit" id="loginLogoOrbit">
+        <div class="sg-logo-ring" aria-hidden="true"></div>
+        <img id="loginLogoImg" class="brand-logo sg-login-logo hidden" alt="Logo" />
+        <div id="loginDefaultBadge" class="sg-default-badge" aria-hidden="true">SG</div>
       </div>
 
-      <form id="loginForm" class="form-stack">
-        <label class="field">
-          <span>Identifiant</span>
-          <input type="text" id="loginIdentifiant" autocomplete="username" required />
-        </label>
-        <label class="field">
-          <span>Mot de passe</span>
-          <input type="password" id="loginMotDePasse" autocomplete="current-password" required />
-        </label>
-        <button type="submit" class="btn btn-primary btn-full">Connexion</button>
-      </form>
-      <p id="loginError" class="error-text hidden"></p>
+      <span class="sg-eyebrow">PRÉPARATION & PERFORMANCE</span>
+      <h1 id="loginTitle">Spécifique Gardienne</h1>
+      <p id="loginSubtitle" class="muted">Explosivité, lectures de jeu et séances sur mesure</p>
     </div>
-  </section>
+
+    <form id="loginForm" class="form-stack sg-login-form">
+      <label class="field">
+        <span>Identifiant</span>
+        <input type="text" id="loginIdentifiant" autocomplete="username" placeholder="Ton identifiant" required />
+      </label>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input type="password" id="loginMotDePasse" autocomplete="current-password" placeholder="••••••••" required />
+      </label>
+      <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full sg-login-btn">
+        <span class="sg-btn-label">Entrer sur le terrain</span>
+        <span class="sg-btn-spinner hidden" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <div id="loginLoadingBar" class="sg-loading-status hidden" aria-live="polite">
+      <span class="sg-pulse-dot" aria-hidden="true"></span>
+      <span id="loginLoadingText">Connexion et chargement des séances...</span>
+    </div>
+
+    <p id="loginError" class="error-text hidden"></p>
+  </div>
+</section>
 
   <!-- APPLICATION PRINCIPALE -->
   <div id="appShell" class="app-shell hidden">
