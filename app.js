@@ -1,4 +1,4 @@
- const API_URL = 'https://script.google.com/macros/s/AKfycbwdDUgf_5tQ135-HPcQiBBrpLUQbMl42G5l_olpalgvp5ztuHTDzS59YaOixkkibzMv/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwdDUgf_5tQ135-HPcQiBBrpLUQbMl42G5l_olpalgvp5ztuHTDzS59YaOixkkibzMv/exec';
 
 const EQUIPEMENTS = [
   'Grand but',
@@ -900,7 +900,7 @@ function renderPitchSurface(container, schema, editable, opts = {}) {
   svgArrows.setAttribute('preserveAspectRatio', 'none');
   svgArrows.classList.add('pitch-arrows-layer');
 
-const defs = `<defs>
+  const defs = `<defs>
     <marker id="arrowHeadWhite" markerWidth="4.2" markerHeight="4.2" refX="3.2" refY="2.1" orient="auto">
       <path d="M0,0 L4.2,2.1 L0,4.2 Z" fill="#FFFFFF" />
     </marker>
@@ -1032,7 +1032,7 @@ const defs = `<defs>
 }
 
 function openSchemaModal(atelier) {
-  document.getElementById('schemaModalTitle').textContent = atelier.nom || 'Schéma de l\'atelier';
+  document.getElementById('schemaModalTitle').textContent = atelier.nom || 'Schéma de l'atelier';
   const body = document.getElementById('schemaModalBody');
   body.innerHTML = '';
 
@@ -1488,7 +1488,6 @@ function renderComptesList() {
         if (res.ok) {
           state.comptes = res.comptes || state.comptes;
           renderComptesList();
-          renderEvalTable();
           showToast('Statut du compte mis à jour.');
         }
       });
@@ -1503,7 +1502,6 @@ function renderComptesList() {
         if (res.ok) {
           state.comptes = res.comptes || [];
           renderComptesList();
-          renderEvalTable();
           showToast('Compte supprimé.');
         } else {
           showToast(res.error || 'Suppression impossible.');
@@ -1538,7 +1536,6 @@ async function onSaveCompte(e) {
       state.draftComptePhoto = '';
       document.getElementById('comptePhotoPreview').classList.add('hidden');
       renderComptesList();
-      renderEvalTable();
       showToast(res.info || 'Compte enregistré.');
     } else {
       showToast(res.error || 'Erreur.');
