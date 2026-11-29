@@ -1637,3 +1637,26 @@ button:disabled,
   from { opacity: 0.3; transform: scale(0.8); }
   to { opacity: 1; transform: scale(1.25); }
 }
+
+/* Cadres de séances de largeur uniforme */
+#seancesTabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+#seancesTabs .chip {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+  box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.3;
+  padding: 0.6rem 0.9rem;
+}
+
+@media (min-width: 640px) {
+  #seancesTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
