@@ -1444,3 +1444,196 @@ button:disabled,
 .seance-meta-bar .inline-field input[type="date"] {
   max-width: 190px;
 }
+
+.sg-login-screen {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(0, 156, 166, 0.24), transparent 45%),
+    radial-gradient(circle at 84% 82%, rgba(197, 160, 89, 0.22), transparent 48%),
+    linear-gradient(145deg, #00273D 0%, #003B5C 55%, #065A68 100%);
+}
+
+.sg-login-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  pointer-events: none;
+  animation: sgFloatGlow 8s ease-in-out infinite alternate;
+}
+
+.sg-glow-1 {
+  width: 280px;
+  height: 280px;
+  top: -60px;
+  left: -60px;
+  background: rgba(0, 156, 166, 0.35);
+}
+
+.sg-glow-2 {
+  width: 240px;
+  height: 240px;
+  bottom: -60px;
+  right: -50px;
+  background: rgba(224, 190, 116, 0.28);
+  animation-delay: -4s;
+}
+
+@keyframes sgFloatGlow {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(18px, 14px) scale(1.08); }
+}
+
+.sg-login-card {
+  position: relative;
+  z-index: 1;
+  max-width: 410px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 22px 50px rgba(0, 18, 30, 0.35);
+  backdrop-filter: blur(8px);
+  animation: sgCardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sgCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sg-login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.sg-logo-orbit {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.sg-logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(0, 156, 166, 0.45);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.sg-logo-orbit.is-loading .sg-logo-ring {
+  border-style: solid;
+  border-color: transparent;
+  border-top-color: var(--vichy-teal, #009CA6);
+  border-right-color: var(--vichy-gold, #C5A059);
+  animation: sgSpinOrbit 0.9s linear infinite;
+}
+
+.sg-logo-orbit.is-loading .sg-default-badge,
+.sg-logo-orbit.is-loading .sg-login-logo {
+  animation: sgLogoPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sgSpinOrbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sgLogoPulse {
+  0%, 100% { transform: scale(0.96); }
+  50% { transform: scale(1.05); }
+}
+
+.sg-default-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--vichy-blue, #003B5C), var(--vichy-teal, #009CA6));
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0, 59, 92, 0.28);
+}
+
+.sg-login-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.sg-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--vichy-teal, #009CA6);
+  text-transform: uppercase;
+}
+
+.sg-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 22px rgba(0, 59, 92, 0.24);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.sg-login-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(0, 59, 92, 0.3);
+  filter: brightness(1.05);
+}
+
+.sg-login-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.sg-btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: sgSpinOrbit 0.7s linear infinite;
+}
+
+.sg-loading-status {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--vichy-blue, #003B5C);
+}
+
+.sg-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vichy-teal, #009CA6);
+  animation: sgDotBlink 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes sgDotBlink {
+  from { opacity: 0.3; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.25); }
+}
