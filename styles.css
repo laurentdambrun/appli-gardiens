@@ -1660,3 +1660,150 @@ button:disabled,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* =========================
+   PLIO : CADRE 4:3 CENTRÉ + HORLOGE TRANSPARENTE (90%)
+   ========================= */
+
+.sg-move-frame-4-3 {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #00273D 0%, #003B5C 60%, #065A68 100%);
+  border: 1px solid rgba(0, 59, 92, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.sg-move-frame-4-3 img,
+.sg-move-frame-4-3 svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sg-stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0.75rem auto;
+}
+
+.sg-clock-overlay {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  z-index: 5;
+  opacity: 0.9;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border-radius: 50%;
+  padding: 6px;
+  box-shadow: 0 10px 26px rgba(0, 18, 30, 0.28);
+  pointer-events: none;
+}
+
+.sg-clock-overlay .clock-dial-wrap {
+  width: 148px;
+  height: 148px;
+}
+
+.sg-clock-overlay .countdown-number {
+  font-size: 2.3rem;
+}
+
+@media (max-width: 520px) {
+  .sg-clock-overlay {
+    right: 8px;
+    padding: 4px;
+  }
+  .sg-clock-overlay .clock-dial-wrap {
+    width: 112px;
+    height: 112px;
+  }
+  .sg-clock-overlay .countdown-number {
+    font-size: 1.75rem;
+  }
+}
+
+.sg-active-caption {
+  max-width: 640px;
+  margin: 0.5rem auto 0;
+  text-align: center;
+}
+
+/* =========================
+   ADMIN : SÉQUENCES & VISUELS 4:3
+   ========================= */
+
+.sg-admin-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 0.9rem;
+}
+
+.sg-seq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+}
+
+.sg-seq-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--vichy-blue, #003B5C);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sg-admin-exo-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0.85rem;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .sg-admin-exo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sg-admin-thumb-4-3 {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0F172A;
+  border: 1px solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94A3B8;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.sg-admin-thumb-4-3 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
