@@ -7,53 +7,54 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Coaching Sportif</title>
+  <title>Spécifique Gardienne</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="toast" class="toast hidden" role="alert"></div>
 
- <section id="loginView" class="login-screen sg-login-screen">
-  <div class="sg-login-glow sg-glow-1" aria-hidden="true"></div>
-  <div class="sg-login-glow sg-glow-2" aria-hidden="true"></div>
+  <!-- ÉCRAN DE CONNEXION DYNAMIQUE -->
+  <section id="loginView" class="login-screen sg-login-screen">
+    <div class="sg-login-glow sg-glow-1" aria-hidden="true"></div>
+    <div class="sg-login-glow sg-glow-2" aria-hidden="true"></div>
 
-  <div class="login-card sg-login-card">
-    <div class="login-brand sg-login-brand">
-      <div class="sg-logo-orbit" id="loginLogoOrbit">
-        <div class="sg-logo-ring" aria-hidden="true"></div>
-        <img id="loginLogoImg" class="brand-logo sg-login-logo hidden" alt="Logo" />
-        <div id="loginDefaultBadge" class="sg-default-badge" aria-hidden="true">SG</div>
+    <div class="login-card sg-login-card">
+      <div class="login-brand sg-login-brand">
+        <div class="sg-logo-orbit" id="loginLogoOrbit">
+          <div class="sg-logo-ring" aria-hidden="true"></div>
+          <img id="loginLogoImg" class="brand-logo sg-login-logo hidden" alt="Logo" />
+          <div id="loginDefaultBadge" class="sg-default-badge" aria-hidden="true">SG</div>
+        </div>
+
+        <span class="sg-eyebrow">PRÉPARATION &amp; PERFORMANCE</span>
+        <h1 id="loginTitle">Spécifique Gardienne</h1>
+        <p id="loginSubtitle" class="muted">Explosivité, lectures de jeu et séances sur mesure</p>
       </div>
 
-      <span class="sg-eyebrow">PRÉPARATION & PERFORMANCE</span>
-      <h1 id="loginTitle">Spécifique Gardienne</h1>
-      <p id="loginSubtitle" class="muted">Explosivité, lectures de jeu et séances sur mesure</p>
+      <form id="loginForm" class="form-stack sg-login-form">
+        <label class="field">
+          <span>Identifiant</span>
+          <input type="text" id="loginIdentifiant" autocomplete="username" placeholder="Ton identifiant" required />
+        </label>
+        <label class="field">
+          <span>Mot de passe</span>
+          <input type="password" id="loginMotDePasse" autocomplete="current-password" placeholder="••••••••" required />
+        </label>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full sg-login-btn">
+          <span class="sg-btn-label">Entrer sur le terrain</span>
+          <span class="sg-btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="loginLoadingBar" class="sg-loading-status hidden" aria-live="polite">
+        <span class="sg-pulse-dot" aria-hidden="true"></span>
+        <span id="loginLoadingText">Connexion et chargement des séances...</span>
+      </div>
+
+      <p id="loginError" class="error-text hidden"></p>
     </div>
-
-    <form id="loginForm" class="form-stack sg-login-form">
-      <label class="field">
-        <span>Identifiant</span>
-        <input type="text" id="loginIdentifiant" autocomplete="username" placeholder="Ton identifiant" required />
-      </label>
-      <label class="field">
-        <span>Mot de passe</span>
-        <input type="password" id="loginMotDePasse" autocomplete="current-password" placeholder="••••••••" required />
-      </label>
-      <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-full sg-login-btn">
-        <span class="sg-btn-label">Entrer sur le terrain</span>
-        <span class="sg-btn-spinner hidden" aria-hidden="true"></span>
-      </button>
-    </form>
-
-    <div id="loginLoadingBar" class="sg-loading-status hidden" aria-live="polite">
-      <span class="sg-pulse-dot" aria-hidden="true"></span>
-      <span id="loginLoadingText">Connexion et chargement des séances...</span>
-    </div>
-
-    <p id="loginError" class="error-text hidden"></p>
-  </div>
-</section>
+  </section>
 
   <!-- APPLICATION PRINCIPALE -->
   <div id="appShell" class="app-shell hidden">
@@ -164,7 +165,7 @@
             <div class="card">
               <h3>Aperçu du 1er mouvement</h3>
               <div id="previewMoveTitle" class="move-title mt-sm"></div>
-              <div id="previewMoveDiagram" class="move-diagram mt-sm"></div>
+              <div id="previewMoveDiagram" class="move-diagram sg-move-frame-4-3 mt-sm"></div>
               <p id="previewMoveConsigne" class="mt-sm muted"></p>
             </div>
           </div>
@@ -178,15 +179,18 @@
         <!-- ÉCRAN FOCUS SÉQUENCE EN COURS (APRÈS CLIC SUR DÉMARRER) -->
         <div id="renfoActiveView" class="active-session-screen hidden">
           <div class="active-session-header">
-            <div id="activeSessionTitle" class="active-session-title">Séance Standard - 15 min</div>
+            <div id="activeSessionTitle" class="active-session-title">Séance Plio - 15 min</div>
             <div id="activeSequenceLabel" class="active-sequence-sub">Séquence 1/12</div>
             <div id="activeProgressBar" class="sequence-progress-bar"></div>
           </div>
 
           <div id="activePhaseBanner" class="active-phase-label">EFFORT</div>
 
-          <div class="active-session-grid">
-            <div class="active-left-col">
+          <!-- VISUEL 4:3 CENTRÉ + HORLOGE SUR LE CÔTÉ (TRANSPARENCE 90%) -->
+          <div class="sg-stage-wrap">
+            <div id="activeDiagramContainer" class="sg-stage-visual sg-move-frame-4-3"></div>
+
+            <div class="sg-clock-overlay">
               <div id="activeClockWrap" class="clock-dial-wrap is-effort">
                 <svg class="clock-svg" viewBox="0 0 200 200" aria-hidden="true">
                   <defs>
@@ -240,20 +244,16 @@
 
                 <div class="clock-center-readout">
                   <span id="activeCountdownNumber" class="countdown-number">45</span>
-                  <span id="clockSubLabel" class="clock-sub-label">SEC</span>
+                  <span id="clockSubLabel" class="clock-sub-label">EFFORT</span>
                 </div>
               </div>
-
-              <div id="activeExerciseName" class="active-exercise-name">SQUAT JUMP</div>
-              <div id="activeNextUpBox" class="next-up-box">À suivre : Récupération (30s)</div>
             </div>
+          </div>
 
-            <div class="active-right-col">
-              <div class="schema-card-focus">
-                <div class="schema-card-title">Schéma du mouvement</div>
-                <div id="activeDiagramContainer" class="active-diagram-box"></div>
-              </div>
-            </div>
+          <div class="sg-active-caption">
+            <div id="activeExerciseName" class="active-exercise-name">SQUAT JUMP CONTRÔLÉ</div>
+            <div id="activeExerciseConsigne" class="muted"></div>
+            <div id="activeNextUpBox" class="next-up-box mt-sm">À suivre : Récupération (30s)</div>
           </div>
 
           <div class="active-bottom-controls">
@@ -324,7 +324,7 @@
           <div class="grid-2 mt-md">
             <div class="form-stack">
               <label class="field">
-                <span>Importer un logo (sans logo de ville/club)</span>
+                <span>Importer un logo</span>
                 <input type="file" id="logoFileInput" accept="image/*" />
               </label>
               <label class="checkbox-row">
@@ -357,21 +357,48 @@
             </div>
           </div>
           <div class="row gap-sm mt-md">
-            <button type="button" id="resetVichyBtn" class="btn btn-outline">Réinitialiser Vichy (#003B5C / #009CA6 / #C5A059)</button>
+            <button type="button" id="resetVichyBtn" class="btn btn-outline">Réinitialiser les couleurs (#003B5C / #009CA6 / #C5A059)</button>
             <button type="button" id="saveCharteBtn" class="btn btn-primary">Enregistrer la charte</button>
           </div>
         </div>
 
-        <!-- SOUS-ONGLET 3 : EXERCICES RENFORCEMENT -->
+        <!-- SOUS-ONGLET 3 : EXERCICES & SÉQUENCES RENFORCEMENT -->
         <div id="subRenfoAdmin" class="sub-view card mt-md">
           <div class="row-between wrap gap-sm">
-            <h3>Exercices de renforcement / pliométrie (45s effort / 30s récup)</h3>
-            <div class="row gap-sm">
-              <button type="button" id="addRenfoExoBtn" class="btn btn-teal btn-sm">+ Ajouter exercice</button>
-              <button type="button" id="saveRenfoExoBtn" class="btn btn-primary btn-sm">Enregistrer exercices</button>
+            <div>
+              <h3>Séquences &amp; Catalogue Pliométrie (Maison / Sans matériel)</h3>
+              <p class="muted">Compose l'ordre exact par séance (10, 15 ou 20 min) en réintégrant un même exercice autant de fois que souhaité.</p>
             </div>
+            <button type="button" id="saveRenfoExoBtn" class="btn btn-primary btn-sm">Enregistrer séquences &amp; exercices</button>
           </div>
-          <div id="adminRenfoList" class="stack-md mt-md"></div>
+
+          <!-- 1. SÉQUENCES PAR DURÉE (10 / 15 / 20 MIN) -->
+          <div class="sg-admin-box mt-md">
+            <div class="row-between wrap gap-sm">
+              <h4>1. Séquence de la séance</h4>
+              <div class="row gap-sm">
+                <button type="button" class="btn btn-outline btn-sm admin-seq-format-btn active" data-seq-format="10">Séance 10 min</button>
+                <button type="button" class="btn btn-outline btn-sm admin-seq-format-btn" data-seq-format="15">Séance 15 min</button>
+                <button type="button" class="btn btn-outline btn-sm admin-seq-format-btn" data-seq-format="20">Séance 20 min</button>
+              </div>
+            </div>
+
+            <div class="row wrap gap-sm mt-sm">
+              <select id="adminAddSeqExoSelect" class="btn-sm" style="flex:1;min-width:220px;"></select>
+              <button type="button" id="adminAddSeqItemBtn" class="btn btn-teal btn-sm">+ Ajouter à la séquence</button>
+            </div>
+
+            <div id="adminSequenceList" class="stack-sm mt-md"></div>
+          </div>
+
+          <!-- 2. CATALOGUE DES EXERCICES & VISUELS (4:3) -->
+          <div class="sg-admin-box mt-lg">
+            <div class="row-between wrap gap-sm">
+              <h4>2. Catalogue des exercices &amp; images (format 4:3)</h4>
+              <button type="button" id="addRenfoExoBtn" class="btn btn-gold btn-sm">+ Nouvel exercice au catalogue</button>
+            </div>
+            <div id="adminRenfoList" class="stack-md mt-md"></div>
+          </div>
         </div>
       </section>
     </main>
