@@ -1184,7 +1184,7 @@ function renderPitchSurface(container, schema, editable, opts = {}) {
 }
 
 function openSchemaModal(atelier) {
-  document.getElementById('schemaModalTitle').textContent = atelier.nom || 'Schéma de l'atelier';
+  document.getElementById('schemaModalTitle').textContent = atelier.nom || 'Schéma de l atelier';
   const body = document.getElementById('schemaModalBody');
   body.innerHTML = '';
 
