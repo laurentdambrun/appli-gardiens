@@ -1807,3 +1807,384 @@ button:disabled,
   height: 100%;
   object-fit: cover;
 }
+/* =========================
+   ACCUEIL DYNAMIQUE & LOADER
+   ========================= */
+
+.sg-login-screen {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(0, 156, 166, 0.24), transparent 45%),
+    radial-gradient(circle at 84% 82%, rgba(197, 160, 89, 0.22), transparent 48%),
+    linear-gradient(145deg, #00273D 0%, #003B5C 55%, #065A68 100%);
+}
+
+.sg-login-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  pointer-events: none;
+  animation: sgFloatGlow 8s ease-in-out infinite alternate;
+}
+
+.sg-glow-1 {
+  width: 280px;
+  height: 280px;
+  top: -60px;
+  left: -60px;
+  background: rgba(0, 156, 166, 0.35);
+}
+
+.sg-glow-2 {
+  width: 240px;
+  height: 240px;
+  bottom: -60px;
+  right: -50px;
+  background: rgba(224, 190, 116, 0.28);
+  animation-delay: -4s;
+}
+
+@keyframes sgFloatGlow {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(18px, 14px) scale(1.08); }
+}
+
+.sg-login-card {
+  position: relative;
+  z-index: 1;
+  max-width: 410px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 22px 50px rgba(0, 18, 30, 0.35);
+  backdrop-filter: blur(8px);
+  animation: sgCardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sgCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sg-login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.sg-logo-orbit {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.sg-logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(0, 156, 166, 0.45);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.sg-logo-orbit.is-loading .sg-logo-ring {
+  border-style: solid;
+  border-color: transparent;
+  border-top-color: var(--vichy-teal, #009CA6);
+  border-right-color: var(--vichy-gold, #C5A059);
+  animation: sgSpinOrbit 0.9s linear infinite;
+}
+
+.sg-logo-orbit.is-loading .sg-default-badge,
+.sg-logo-orbit.is-loading .sg-login-logo {
+  animation: sgLogoPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes sgSpinOrbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sgLogoPulse {
+  0%, 100% { transform: scale(0.96); }
+  50% { transform: scale(1.05); }
+}
+
+.sg-default-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--vichy-blue, #003B5C), var(--vichy-teal, #009CA6));
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(0, 59, 92, 0.28);
+}
+
+.sg-login-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.sg-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--vichy-teal, #009CA6);
+  text-transform: uppercase;
+}
+
+.sg-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 22px rgba(0, 59, 92, 0.24);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.sg-login-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(0, 59, 92, 0.3);
+  filter: brightness(1.05);
+}
+
+.sg-login-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.sg-btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: sgSpinOrbit 0.7s linear infinite;
+}
+
+.sg-loading-status {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--vichy-blue, #003B5C);
+}
+
+.sg-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vichy-teal, #009CA6);
+  animation: sgDotBlink 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes sgDotBlink {
+  from { opacity: 0.3; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.25); }
+}
+
+/* =========================
+   CADRES SÉANCES DE LARGEUR UNIFORME
+   ========================= */
+
+#seancesTabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+#seancesTabs .chip {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+  box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.3;
+  padding: 0.6rem 0.9rem;
+}
+
+@media (min-width: 640px) {
+  #seancesTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================
+   PLIO : CADRE 4:3 CENTRÉ + HORLOGE TRANSPARENTE (90%)
+   ========================= */
+
+.sg-move-frame-4-3 {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: 52dvh;
+  aspect-ratio: 4 / 3;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #00273D 0%, #003B5C 60%, #065A68 100%);
+  border: 1px solid rgba(0, 59, 92, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.sg-move-frame-4-3 img,
+.sg-move-frame-4-3 svg {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.sg-stage-wrap {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  max-width: min(640px, 100%);
+  max-height: 52dvh;
+  margin: 0.65rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.sg-clock-overlay {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  z-index: 5;
+  opacity: 0.9;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border-radius: 50%;
+  padding: 6px;
+  box-shadow: 0 10px 26px rgba(0, 18, 30, 0.28);
+  pointer-events: none;
+}
+
+.sg-clock-overlay .clock-dial-wrap {
+  width: 148px;
+  height: 148px;
+}
+
+.sg-clock-overlay .countdown-number {
+  font-size: 2.3rem;
+}
+
+@media (max-width: 520px) {
+  .sg-clock-overlay {
+    right: 8px;
+    padding: 4px;
+  }
+  .sg-clock-overlay .clock-dial-wrap {
+    width: 112px;
+    height: 112px;
+  }
+  .sg-clock-overlay .countdown-number {
+    font-size: 1.75rem;
+  }
+}
+
+.sg-active-caption {
+  max-width: 640px;
+  margin: 0.5rem auto 0;
+  text-align: center;
+}
+
+/* =========================
+   ADMIN : SÉQUENCES & VISUELS 4:3
+   ========================= */
+
+.sg-admin-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 0.9rem;
+}
+
+.sg-seq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+}
+
+.sg-seq-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--vichy-blue, #003B5C);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sg-admin-exo-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0.85rem;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .sg-admin-exo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sg-admin-thumb-4-3 {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0F172A;
+  border: 1px solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94A3B8;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.sg-admin-thumb-4-3 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
